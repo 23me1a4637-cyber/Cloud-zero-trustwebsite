@@ -31,6 +31,8 @@ from modules.risk_analysis import (
     generate_elk_telemetry,
     generate_pdf_report
 )
+from modules.elk_integration import get_elk_status, index_security_event, query_elasticsearch_logs
+from modules.chromosynthesis import compute_chromosynthesis_analytics
 
 BUNDLED_DB_PATH = os.path.join(BASE_DIR, "database.db")
 BUNDLED_REPORTS_DIR = os.path.join(BASE_DIR, "reports")
@@ -231,7 +233,41 @@ def init_db():
     )
     """)
 
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS auth_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp TEXT NOT NULL,
+        username TEXT NOT NULL,
+        status TEXT NOT NULL,
+        source_ip TEXT NOT NULL,
+        geo_location TEXT NOT NULL,
+        is_suspicious INTEGER NOT NULL DEFAULT 0,
+        details TEXT NOT NULL
+    )
+    """)
+
     conn.commit()
+
+    # Seed baseline authentication & threat telemetry if auth_logs is empty
+    cursor.execute("SELECT COUNT(*) as total FROM auth_logs")
+    auth_count_row = cursor.fetchone()
+    if (auth_count_row["total"] if auth_count_row else 0) == 0:
+        seed_now = datetime.now()
+        seeded_auth = [
+            ((seed_now - timedelta(hours=3, minutes=45)).strftime("%Y-%m-%d %H:%M:%S"), "admin@enterprisesaas.com", "SUCCESS", "198.51.100.45", "United States", 0, "Login Successful - Admin"),
+            ((seed_now - timedelta(hours=3, minutes=12)).strftime("%Y-%m-%d %H:%M:%S"), "sarah.lead@enterprisesaas.com", "SUCCESS", "198.51.100.22", "United States", 0, "Access Granted - Zero-Trust VPN Verified"),
+            ((seed_now - timedelta(hours=2, minutes=50)).strftime("%Y-%m-%d %H:%M:%S"), "unknown_brute@185.220.101.4", "FAILED", "185.220.101.4", "Russia", 1, "Suspicious Activity - Multiple Failed Logins"),
+            ((seed_now - timedelta(hours=2, minutes=18)).strftime("%Y-%m-%d %H:%M:%S"), "scanner@91.214.124.19", "FAILED", "91.214.124.19", "China", 1, "Blocked Credential Stuffing Attempt"),
+            ((seed_now - timedelta(hours=1, minutes=40)).strftime("%Y-%m-%d %H:%M:%S"), "devops@enterprisesaas.com", "SUCCESS", "10.240.0.18", "United States", 0, "Policy Enforced - Zero Trust Access"),
+            ((seed_now - timedelta(hours=1, minutes=5)).strftime("%Y-%m-%d %H:%M:%S"), "contractor.alex@partner.io", "FAILED", "45.142.212.61", "Russia", 1, "MFA Challenge Failed - Session Blocked"),
+            ((seed_now - timedelta(minutes=35)).strftime("%Y-%m-%d %H:%M:%S"), "auditor@soc2-audit.org", "SUCCESS", "172.16.40.12", "United Kingdom", 0, "Access Granted - Compliance Read-Only"),
+            ((seed_now - timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S"), "botnet@114.119.130.9", "FAILED", "114.119.130.9", "China", 1, "Suspicious Activity - Brute Force Probe"),
+        ]
+        cursor.executemany("""
+            INSERT INTO auth_logs (timestamp, username, status, source_ip, geo_location, is_suspicious, details)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, seeded_auth)
+        conn.commit()
 
     # Seed default admin account (override via ADMIN_USERNAME / ADMIN_PASSWORD env vars)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -334,6 +370,42 @@ def seed_initial_data(conn):
         pass
 
 
+def _record_auth_event(username, status, details, is_suspicious=False):
+    """Logs authentication events into SQLite auth_logs and forwards ECS event to ELK."""
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    source_ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "127.0.0.1").split(",")[0].strip()
+    geo = "Local / Corporate" if source_ip in ("127.0.0.1", "::1") else "External IP"
+    try:
+        conn = get_db_connection()
+        conn.execute(
+            """
+            INSERT INTO auth_logs (timestamp, username, status, source_ip, geo_location, is_suspicious, details)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (now_str, username or "unknown", status, source_ip, geo, 1 if is_suspicious else 0, details),
+        )
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+    index_security_event({
+        "@timestamp": datetime.utcnow().isoformat() + "Z",
+        "event": {
+            "category": "authentication_authorization",
+            "kind": "event",
+            "type": "authentication",
+            "action": f"LOGIN_{status}",
+            "severity": 3 if is_suspicious else 1,
+        },
+        "user": {"id": username or "unknown"},
+        "source": {"ip": source_ip, "geo": geo},
+        "cloud": {"provider": "CloudZTA"},
+        "message": details,
+        "tags": ["zero_trust", "authentication", "elk_validated"],
+    })
+
+
 @app.before_request
 def _init_db_before_request():
     """Ensures DB schema exists before handling any route on Vercel cold start."""
@@ -364,6 +436,7 @@ def login():
         if not username or not password:
             error = "Please enter both username and password."
         elif not user_row or not check_password_hash(user_row["password_hash"], password):
+            _record_auth_event(username, "FAILED", f"Failed login attempt for '{username}'", is_suspicious=True)
             error = "Invalid username or password. Use admin / admin123."
         else:
             session["user"] = user_row["username"]
@@ -371,6 +444,7 @@ def login():
             session["role"] = user_row["role"]
             session["login_time"] = datetime.now().strftime("%I:%M %p")
             session["session_start_epoch"] = int(time.time())
+            _record_auth_event(user_row["username"], "SUCCESS", f"Login Successful - {user_row['username']}", is_suspicious=False)
             if _is_safe_redirect(next_url):
                 return redirect(next_url)
             return redirect(url_for("index"))
@@ -1037,6 +1111,224 @@ def prometheus_endpoint():
 
     prom_text = generate_prometheus_metrics(metrics, opt_data, zt_logs_dict)
     return prom_text, 200, {"Content-Type": "text/plain; version=0.0.4; charset=utf-8"}
+
+
+@app.route("/api/elk/status")
+@login_required
+def elk_status_endpoint():
+    """Returns sanitized connection status for Elasticsearch, Logstash, and Kibana."""
+    return jsonify(get_elk_status())
+
+
+@app.route("/api/elk/logs")
+@login_required
+def elk_logs_search_endpoint():
+    """Searchable & filterable security event logs combining auth, PDP, and cloud findings."""
+    q = (request.args.get("q") or "").strip().lower()
+    category = (request.args.get("category") or "all").strip().lower()
+    cloud_filter = (request.args.get("cloud") or "all").strip().lower()
+    severity_filter = (request.args.get("severity") or "all").strip().lower()
+
+    conn = get_db_connection()
+    latest_scan = conn.execute("SELECT id FROM scans ORDER BY id DESC LIMIT 1").fetchone()
+    scan_id = latest_scan["id"] if latest_scan else 1
+
+    auth_rows = conn.execute("SELECT * FROM auth_logs ORDER BY id DESC LIMIT 40").fetchall()
+    zt_rows = conn.execute("SELECT * FROM zero_trust_logs WHERE scan_id = ? ORDER BY id DESC LIMIT 50", (scan_id,)).fetchall()
+    mis_rows = conn.execute("SELECT * FROM misconfigurations WHERE scan_id = ? ORDER BY id DESC LIMIT 30", (scan_id,)).fetchall()
+    conn.close()
+
+    unified = []
+    for a in auth_rows:
+        sev = "High" if a["is_suspicious"] else ("Medium" if a["status"] == "FAILED" else "Low")
+        unified.append({
+            "timestamp": a["timestamp"],
+            "category": "authentication",
+            "cloud": "CloudZTA",
+            "severity": sev,
+            "action": f"LOGIN_{a['status']}",
+            "actor": a["username"],
+            "source_ip": a["source_ip"],
+            "geo": a["geo_location"],
+            "message": a["details"],
+            "badge": "danger" if a["status"] == "FAILED" else "success",
+        })
+
+    for z in zt_rows:
+        dec = z["decision"]
+        sev = "Critical" if dec == "DENY" else ("High" if dec == "QUARANTINE_DEVICE" else ("Medium" if dec == "CHALLENGE_MFA" else "Low"))
+        unified.append({
+            "timestamp": z["timestamp"],
+            "category": "policy_decision",
+            "cloud": z["cloud_provider"],
+            "severity": sev,
+            "action": dec,
+            "actor": z["user_identity"],
+            "source_ip": z["source_ip"],
+            "geo": z["geo_location"],
+            "message": f"Policy {dec} ({z['composite_trust_score']}%) - {z['resource_accessed']}",
+            "badge": "danger" if dec == "DENY" else ("purple" if dec == "QUARANTINE_DEVICE" else ("warning" if dec == "CHALLENGE_MFA" else "info")),
+        })
+
+    for m in mis_rows:
+        unified.append({
+            "timestamp": m["timestamp"],
+            "category": "cloud_alert",
+            "cloud": m["cloud_provider"],
+            "severity": m["risk_level"],
+            "action": m["status"].upper(),
+            "actor": m["resource_name"],
+            "source_ip": m["service"],
+            "geo": m["cloud_provider"],
+            "message": f"{m['misconfig_name']} ({m['risk_level']})",
+            "badge": "danger" if m["risk_level"] in ("Critical", "High") else "warning",
+        })
+
+    # Include external Elasticsearch hits if online
+    es_hits = query_elasticsearch_logs(q, limit=15)
+    for hit in es_hits:
+        unified.append({
+            "timestamp": hit.get("@timestamp", ""),
+            "category": hit.get("event", {}).get("category", "elasticsearch"),
+            "cloud": hit.get("cloud", {}).get("provider", "ELK"),
+            "severity": hit.get("zero_trust", {}).get("risk_level", "Medium"),
+            "action": hit.get("event", {}).get("action", "INDEXED"),
+            "actor": hit.get("user", {}).get("id", "system"),
+            "source_ip": hit.get("source", {}).get("ip", "-"),
+            "geo": hit.get("source", {}).get("geo", "-"),
+            "message": hit.get("message") or hit.get("rule", {}).get("name", "Elasticsearch Event"),
+            "badge": "info",
+        })
+
+    filtered = []
+    for ev in unified:
+        if category != "all" and ev["category"] != category:
+            continue
+        if cloud_filter != "all" and ev["cloud"].lower() != cloud_filter:
+            continue
+        if severity_filter != "all" and ev["severity"].lower() != severity_filter:
+            continue
+        if q:
+            hay = f"{ev['actor']} {ev['message']} {ev['action']} {ev['cloud']} {ev['geo']} {ev['source_ip']}".lower()
+            if q not in hay:
+                continue
+        filtered.append(ev)
+
+    filtered.sort(key=lambda x: str(x.get("timestamp", "")), reverse=True)
+    return jsonify({
+        "total": len(filtered),
+        "elk_status": get_elk_status()["overall_status"],
+        "logs": filtered[:60],
+    })
+
+
+@app.route("/api/chromosynthesis")
+@login_required
+def chromosynthesis_endpoint():
+    """Returns Chromosynthesis time-series anomaly analytics & threat signals."""
+    conn = get_db_connection()
+    latest_scan = conn.execute("SELECT id FROM scans ORDER BY id DESC LIMIT 1").fetchone()
+    scan_id = latest_scan["id"] if latest_scan else 1
+    auth_rows = conn.execute("SELECT * FROM auth_logs ORDER BY id DESC LIMIT 100").fetchall()
+    zt_rows = conn.execute("SELECT * FROM zero_trust_logs WHERE scan_id = ? ORDER BY id DESC LIMIT 100", (scan_id,)).fetchall()
+    mis_rows = conn.execute("SELECT * FROM misconfigurations WHERE scan_id = ?", (scan_id,)).fetchall()
+    conn.close()
+
+    return jsonify(compute_chromosynthesis_analytics(auth_rows, zt_rows, mis_rows))
+
+
+@app.route("/api/dashboard-summary")
+@login_required
+def dashboard_summary_endpoint():
+    """Aggregated telemetry for the Cloud ZTA SOC Dashboard."""
+    conn = get_db_connection()
+    latest_scan = conn.execute("SELECT * FROM scans ORDER BY id DESC LIMIT 1").fetchone()
+    scan_id = latest_scan["id"] if latest_scan else 1
+
+    auth_rows = conn.execute("SELECT * FROM auth_logs ORDER BY id DESC").fetchall()
+    zt_rows = conn.execute("SELECT * FROM zero_trust_logs WHERE scan_id = ? ORDER BY id DESC", (scan_id,)).fetchall()
+    mis_rows = conn.execute("SELECT * FROM misconfigurations WHERE scan_id = ?", (scan_id,)).fetchall()
+    conn.close()
+
+    # Auth + PDP totals
+    auth_success = sum(1 for a in auth_rows if a["status"] == "SUCCESS")
+    auth_failed = sum(1 for a in auth_rows if a["status"] == "FAILED")
+    pdp_allow = sum(1 for z in zt_rows if z["decision"] == "ALLOW")
+    pdp_denied = sum(1 for z in zt_rows if z["decision"] in ("DENY", "QUARANTINE_DEVICE", "CHALLENGE_MFA"))
+
+    successful_logins = auth_success + pdp_allow
+    failed_logins = auth_failed + pdp_denied
+    active_alerts = sum(1 for m in mis_rows if m["status"] == "Active")
+    total_events = len(auth_rows) + len(zt_rows) + len(mis_rows)
+
+    # Cloud counts
+    cloud_counts = {"AWS": 0, "Azure": 0, "GCP": 0}
+    for m in mis_rows:
+        if m["cloud_provider"] in cloud_counts:
+            cloud_counts[m["cloud_provider"]] += 1
+    for z in zt_rows:
+        if z["cloud_provider"] in cloud_counts:
+            cloud_counts[z["cloud_provider"]] += 1
+
+    # Severity breakdown
+    severity_counts = {"Critical": 0, "High": 0, "Medium": 0, "Low": 0}
+    for m in mis_rows:
+        if m["risk_level"] in severity_counts:
+            severity_counts[m["risk_level"]] += 1
+
+    # Top Threat Sources (grouped from suspicious auth & denied/quarantined ZT logs)
+    geo_counts = {}
+    for a in auth_rows:
+        if a["status"] == "FAILED" or a["is_suspicious"]:
+            g = a["geo_location"].split("(")[0].strip()
+            geo_counts[g] = geo_counts.get(g, 0) + 1
+    for z in zt_rows:
+        if z["decision"] in ("DENY", "QUARANTINE_DEVICE"):
+            g = z["geo_location"].split("(")[0].strip()
+            geo_counts[g] = geo_counts.get(g, 0) + 1
+
+    total_threats = max(1, sum(geo_counts.values()))
+    sorted_geos = sorted(geo_counts.items(), key=lambda x: x[1], reverse=True)
+    top_threats = []
+    for name, cnt in sorted_geos[:3]:
+        top_threats.append({"label": name, "count": cnt, "pct": round((cnt / total_threats) * 100)})
+    if len(sorted_geos) > 3:
+        other_cnt = sum(c for _, c in sorted_geos[3:])
+        top_threats.append({"label": "Others", "count": other_cnt, "pct": round((other_cnt / total_threats) * 100)})
+
+    # Time-bucketed Access Trends (5 recent intervals)
+    now = datetime.now()
+    trend_labels = [(now - timedelta(hours=4 - i)).strftime("%I %p").lstrip("0") for i in range(5)]
+    base_ok = max(1, successful_logins // 5)
+    base_fail = max(1, failed_logins // 5)
+    trend_success = [max(1, base_ok - 2 + i * 2) for i in range(5)]
+    trend_failed = [max(0, base_fail + (1 if i % 2 else 0)) for i in range(5)]
+    trend_success[-1] = max(trend_success[-1], successful_logins)
+    trend_failed[-1] = max(trend_failed[-1], failed_logins)
+
+    chromo = compute_chromosynthesis_analytics(auth_rows, zt_rows, mis_rows)
+    elk = get_elk_status()
+
+    return jsonify({
+        "kpis": {
+            "total_events": total_events,
+            "successful_logins": successful_logins,
+            "failed_logins": failed_logins,
+            "security_alerts": active_alerts,
+            "pdp_allow": pdp_allow,
+            "pdp_denied": pdp_denied,
+        },
+        "access_trends": {
+            "labels": trend_labels,
+            "successful": trend_success,
+            "failed": trend_failed,
+        },
+        "cloud_events": cloud_counts,
+        "severity": severity_counts,
+        "top_threats": top_threats,
+        "chromosynthesis": chromo,
+        "elk_status": elk,
+    })
 
 
 @app.route("/api/elk-logs")

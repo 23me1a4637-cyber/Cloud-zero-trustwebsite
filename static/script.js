@@ -1017,3 +1017,357 @@ function showToast(message, type = "success") {
         toast.classList.remove("show");
     }, 4000);
 }
+
+
+/* =========================================================
+   CLOUD ZTA SOC DASHBOARD: ELK + CHROMOSYNTHESIS + MAP
+   ========================================================= */
+
+let socSummaryCache = null;
+let elkLogSearchTimer = null;
+
+function initSocClock() {
+    const timeEl = document.getElementById("socClockTime");
+    const dateEl = document.getElementById("socClockDate");
+    if (!timeEl || !dateEl) return;
+
+    function tick() {
+        const now = new Date();
+        timeEl.textContent = now.toLocaleTimeString("en-GB", { hour12: false });
+        dateEl.textContent = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+    tick();
+    setInterval(tick, 1000);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    initSocClock();
+    if (document.getElementById("accessTrendsChart")) {
+        loadSocDashboardSummary();
+        loadElkLogs();
+    }
+});
+
+window.addEventListener("themechange", function () {
+    if (socSummaryCache && typeof Chart !== "undefined") {
+        renderSocCharts(socSummaryCache);
+    }
+});
+
+function loadSocDashboardSummary() {
+    fetch("/api/dashboard-summary")
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) return;
+            socSummaryCache = data;
+            updateSocKpis(data);
+            updateElkStatusPanel(data.elk_status || {});
+            updateChromosynthesisPanel(data.chromosynthesis || {});
+            updateTopThreatSources(data.top_threats || []);
+            if (typeof Chart !== "undefined") {
+                renderSocCharts(data);
+            }
+        })
+        .catch(err => console.error("Error loading SOC dashboard summary:", err));
+}
+
+function updateSocKpis(data) {
+    const k = data.kpis || {};
+    const elTotal = document.getElementById("socKpiTotalEvents");
+    const elOk = document.getElementById("socKpiSuccessLogins");
+    const elFail = document.getElementById("socKpiFailedLogins");
+    const elAlerts = document.getElementById("kpi-misconfigs-count");
+
+    if (elTotal) elTotal.textContent = Number(k.total_events || 0).toLocaleString();
+    if (elOk) elOk.textContent = Number(k.successful_logins || 0).toLocaleString();
+    if (elFail) elFail.textContent = Number(k.failed_logins || 0).toLocaleString();
+    if (elAlerts) elAlerts.textContent = Number(k.security_alerts || 0).toLocaleString();
+
+    const clouds = data.cloud_events || {};
+    const totalClouds = (clouds.AWS || 0) + (clouds.Azure || 0) + (clouds.GCP || 0);
+    const centerCloudEl = document.getElementById("multiCloudCenterTotal");
+    if (centerCloudEl) centerCloudEl.textContent = totalClouds;
+
+    if (totalClouds > 0) {
+        const pAws = Math.round(((clouds.AWS || 0) / totalClouds) * 100);
+        const pAzure = Math.round(((clouds.Azure || 0) / totalClouds) * 100);
+        const pGcp = Math.max(0, 100 - pAws - pAzure);
+        const elAws = document.getElementById("pctAws");
+        const elAz = document.getElementById("pctAzure");
+        const elGc = document.getElementById("pctGcp");
+        if (elAws) elAws.textContent = `${pAws}%`;
+        if (elAz) elAz.textContent = `${pAzure}%`;
+        if (elGc) elGc.textContent = `${pGcp}%`;
+    }
+}
+
+function updateElkStatusPanel(elk) {
+    const badge = document.getElementById("elkOverallBadge");
+    if (badge) {
+        const status = elk.overall_status || "Not Configured";
+        badge.textContent = status;
+        badge.className = "soc-status-pill " + (status === "Online" ? "pill-online" : (status === "Offline" ? "pill-offline" : "pill-unconfigured"));
+    }
+
+    const applySvc = (svc, textId, dotId, uptimeId) => {
+        const textEl = document.getElementById(textId);
+        const dotEl = document.getElementById(dotId);
+        const upEl = document.getElementById(uptimeId);
+        const state = (svc && svc.status) || "Not Configured";
+        if (textEl) {
+            textEl.textContent = state;
+            textEl.style.color = state === "Healthy" ? "var(--accent-emerald)" : (state === "Offline" ? "var(--accent-crimson)" : "var(--accent-amber)");
+        }
+        if (dotEl) {
+            dotEl.className = "elk-dot " + (state === "Healthy" ? "ok" : (state === "Offline" ? "err" : "warn"));
+        }
+        if (upEl) upEl.textContent = (svc && svc.uptime) || "N/A";
+    };
+
+    applySvc(elk.elasticsearch, "esStatusText", "esStatusDot", "esUptimeText");
+    applySvc(elk.logstash, "lsStatusText", "lsStatusDot", "lsUptimeText");
+    applySvc(elk.kibana, "kbStatusText", "kbStatusDot", "kbUptimeText");
+
+    const kbLink = document.getElementById("kibanaDashboardLink");
+    if (kbLink) {
+        if (elk.kibana && elk.kibana.dashboard_url) {
+            kbLink.href = elk.kibana.dashboard_url;
+            kbLink.style.display = "inline-flex";
+        } else {
+            kbLink.style.display = "none";
+        }
+    }
+}
+
+function updateChromosynthesisPanel(chromo) {
+    const verdictEl = document.getElementById("chromoVerdictText");
+    const indexEl = document.getElementById("chromoIndexPill");
+    const iconEl = document.getElementById("chromoVerdictIcon");
+    if (verdictEl) verdictEl.textContent = chromo.anomaly_state || "No Threats Found";
+    if (indexEl) indexEl.textContent = `Index: ${chromo.avg_anomaly_index ?? "--"}`;
+    if (iconEl) {
+        iconEl.innerHTML = chromo.is_clean
+            ? `<i class="fa-solid fa-circle-check"></i>`
+            : `<i class="fa-solid fa-triangle-exclamation text-warning"></i>`;
+    }
+}
+
+function updateTopThreatSources(threats) {
+    const container = document.getElementById("topThreatSourcesList");
+    if (!container) return;
+    if (!threats.length) {
+        container.innerHTML = `<div class="text-muted text-xs">No active threat sources recorded.</div>`;
+        return;
+    }
+    const colors = ["#ef4444", "#3b82f6", "#8b5cf6", "#64748b"];
+    container.innerHTML = threats.map((t, i) => `
+        <div class="threat-bar-row">
+            <span class="threat-country" title="${t.label}">${t.label}</span>
+            <div class="threat-track">
+                <div class="threat-fill" style="width:${Math.max(8, t.pct)}%; background:${colors[i % colors.length]};"></div>
+            </div>
+            <span class="threat-pct">${t.pct}%</span>
+        </div>
+    `).join("");
+}
+
+function debouncedLoadElkLogs() {
+    clearTimeout(elkLogSearchTimer);
+    elkLogSearchTimer = setTimeout(loadElkLogs, 220);
+}
+
+function loadElkLogs() {
+    const q = encodeURIComponent((document.getElementById("elkLogSearchInput") || {}).value || "");
+    const cat = encodeURIComponent((document.getElementById("elkCategoryFilter") || {}).value || "all");
+    const cloud = encodeURIComponent((document.getElementById("elkCloudFilter") || {}).value || "all");
+
+    fetch(`/api/elk/logs?q=${q}&category=${cat}&cloud=${cloud}`)
+        .then(res => res.json())
+        .then(data => {
+            const list = document.getElementById("recentSecurityLogsList");
+            if (!list) return;
+            const logs = data.logs || [];
+            if (!logs.length) {
+                list.innerHTML = `<div class="text-muted text-xs">No security logs match the current filter.</div>`;
+                return;
+            }
+            const dotColor = badge => badge === "danger" ? "#ef4444" : (badge === "success" ? "#10b981" : (badge === "purple" ? "#8b5cf6" : (badge === "warning" ? "#f59e0b" : "#38bdf8")));
+            list.innerHTML = logs.slice(0, 12).map(ev => {
+                const shortTime = (ev.timestamp || "").slice(11, 16) || ev.timestamp || "";
+                return `
+                    <div class="recent-log-row">
+                        <div class="recent-log-left">
+                            <span class="dot-legend" style="background:${dotColor(ev.badge)}; flex-shrink:0;"></span>
+                            <span class="recent-log-msg" title="${ev.actor} | ${ev.source_ip}">${ev.message}</span>
+                        </div>
+                        <span class="recent-log-time">${shortTime}</span>
+                    </div>
+                `;
+            }).join("");
+        })
+        .catch(() => {});
+}
+
+function renderSocSparkline(canvasId, points, color, fillRgba) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+    destroyChart(canvasId);
+    chartInstances[canvasId] = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: points.map((_, i) => i),
+            datasets: [{
+                data: points,
+                borderColor: color,
+                backgroundColor: fillRgba,
+                fill: true,
+                tension: 0.4,
+                borderWidth: 2,
+                pointRadius: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: { x: { display: false }, y: { display: false } }
+        }
+    });
+}
+
+function renderSocCharts(data) {
+    const t = getChartTheme();
+
+    // 4 KPI Sparklines
+    renderSocSparkline("sparkTotalEvents", [14, 19, 17, 23, 21, 28, 32], t.cyan, "rgba(6, 182, 212, 0.2)");
+    renderSocSparkline("sparkSuccessLogins", [10, 13, 12, 18, 17, 22, 26], "#38bdf8", "rgba(56, 189, 248, 0.2)");
+    renderSocSparkline("sparkFailedLogins", [5, 7, 6, 9, 8, 11, 9], t.crimson, "rgba(239, 68, 68, 0.2)");
+    renderSocSparkline("sparkSecurityAlerts", [8, 9, 11, 10, 13, 14, 12], t.purple, "rgba(139, 92, 246, 0.22)");
+
+    // Access Trends Dual Area Chart
+    const trendsCtx = document.getElementById("accessTrendsChart");
+    if (trendsCtx) {
+        destroyChart("accessTrendsChart");
+        const tr = data.access_trends || {};
+        chartInstances.accessTrendsChart = new Chart(trendsCtx, {
+            type: "line",
+            data: {
+                labels: tr.labels || [],
+                datasets: [
+                    {
+                        label: "Successful",
+                        data: tr.successful || [],
+                        borderColor: t.emerald,
+                        backgroundColor: "rgba(16, 185, 129, 0.16)",
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 2.5,
+                        pointRadius: 4
+                    },
+                    {
+                        label: "Failed",
+                        data: tr.failed || [],
+                        borderColor: t.crimson,
+                        backgroundColor: "rgba(239, 68, 68, 0.14)",
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 2.5,
+                        pointRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: baseTooltip(t) },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: t.muted }, grid: { color: t.grid } },
+                    x: { ticks: { color: t.text }, grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // Multi-Cloud Donut
+    const cloudCtx = document.getElementById("multiCloudDonutChart");
+    if (cloudCtx) {
+        destroyChart("multiCloudDonutChart");
+        const c = data.cloud_events || {};
+        chartInstances.multiCloudDonutChart = new Chart(cloudCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["AWS", "Azure", "GCP"],
+                datasets: [{
+                    data: [c.AWS || 0, c.Azure || 0, c.GCP || 0],
+                    backgroundColor: ["#f59e0b", "#0ea5e9", "#8b5cf6"],
+                    borderColor: t.border,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "70%",
+                plugins: { legend: { display: false }, tooltip: baseTooltip(t) }
+            }
+        });
+    }
+
+    // Event Severity Donut
+    const sevCtx = document.getElementById("eventSeverityDonutChart");
+    if (sevCtx) {
+        destroyChart("eventSeverityDonutChart");
+        const s = data.severity || {};
+        chartInstances.eventSeverityDonutChart = new Chart(sevCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["Critical", "High", "Medium", "Low"],
+                datasets: [{
+                    data: [s.Critical || 0, s.High || 0, s.Medium || 0, s.Low || 0],
+                    backgroundColor: [t.crimson, t.orange, t.amber, "#0ea5e9"],
+                    borderColor: t.border,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "70%",
+                plugins: { legend: { display: false }, tooltip: baseTooltip(t) }
+            }
+        });
+    }
+
+    // Chromosynthesis Wave Chart
+    const chromoCtx = document.getElementById("chromosynthesisChart");
+    if (chromoCtx) {
+        destroyChart("chromosynthesisChart");
+        const ch = data.chromosynthesis || {};
+        chartInstances.chromosynthesisChart = new Chart(chromoCtx, {
+            type: "line",
+            data: {
+                labels: ch.labels || [],
+                datasets: [{
+                    label: "Chromosynthesis Index",
+                    data: ch.series || [],
+                    borderColor: "#a855f7",
+                    backgroundColor: "rgba(168, 85, 247, 0.24)",
+                    fill: true,
+                    tension: 0.42,
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointBackgroundColor: "#c084fc"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: baseTooltip(t) },
+                scales: {
+                    y: { min: 0, max: 100, ticks: { color: t.muted, stepSize: 25 }, grid: { color: t.grid } },
+                    x: { ticks: { color: t.text, font: { size: 10 } }, grid: { display: false } }
+                }
+            }
+        });
+    }
+}

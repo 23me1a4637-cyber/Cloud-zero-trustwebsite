@@ -3,438 +3,427 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Security Dashboard | Cloud Zero-Trust Policy Enforcement</title>
+    <title>Cloud ZTA | Zero-Trust Security &amp; ELK Monitoring</title>
     <script src="{{ url_for('static', filename='theme.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        /* Sidebar Dashboard Layout matching User's Image 1 */
-        .dashboard-layout-container {
-            display: flex;
-            min-height: 100vh;
-            background-color: var(--bg-primary);
-        }
-
-        .dashboard-sidebar {
-            width: 260px;
-            background-color: var(--bg-sidebar);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            padding: 1.5rem 1rem;
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            flex-shrink: 0;
-            z-index: 90;
-            transition: background-color 0.25s ease, border-color 0.25s ease;
-        }
-
-        .sidebar-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 2rem;
-            padding-left: 0.5rem;
-            text-decoration: none;
-        }
-
-        .sidebar-brand .logo-icon {
-            font-size: 1.75rem;
-            color: var(--accent-cyan);
-            filter: drop-shadow(0 0 8px var(--accent-cyan-glow));
-        }
-
-        .sidebar-brand .brand-title {
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--text-heading);
-            letter-spacing: 0.04em;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.35rem;
-            flex: 1;
-        }
-
-        .sidebar-link {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.65rem 0.85rem;
-            border-radius: var(--radius-sm);
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-            font-weight: 500;
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-
-        .sidebar-link:hover, .sidebar-link.active {
-            background-color: rgba(6, 182, 212, 0.12);
-            color: var(--accent-cyan);
-            border-left: 3px solid var(--accent-cyan);
-        }
-
-        .sidebar-link.logout-link {
-            color: var(--accent-crimson);
-            margin-top: 0.75rem;
-            border-top: 1px solid var(--border-color);
-            padding-top: 0.85rem;
-        }
-
-        .sidebar-link.logout-link:hover {
-            background-color: rgba(239, 68, 68, 0.12);
-            border-left-color: var(--accent-crimson);
-            color: var(--accent-crimson);
-        }
-
-        /* Bottom User Card in Sidebar */
-        .sidebar-user-card {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 0.85rem;
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .user-card-top {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
-        }
-
-        .avatar-circle-sm {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 0.95rem;
-            flex-shrink: 0;
-        }
-
-        .user-meta-name {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--text-heading);
-            line-height: 1.1;
-        }
-
-        .user-meta-role {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-        }
-
-        .user-session-timer-bar {
-            background: var(--bg-card);
-            border: 1px solid var(--border-highlight);
-            padding: 0.35rem 0.5rem;
-            border-radius: 4px;
-            font-size: 0.72rem;
-            font-family: var(--font-mono);
-            color: var(--accent-cyan);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .timer-val {
-            font-weight: 700;
-            color: var(--accent-emerald);
-        }
-
-        .dashboard-main-content {
-            flex: 1;
-            padding: 1.75rem 2.25rem;
-            overflow-y: auto;
-            min-width: 0;
-        }
-
-        .top-utility-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.75rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--border-color);
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .top-badge-links {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-    </style>
 </head>
-<body>
-    <div class="dashboard-layout-container">
-        <!-- Sleek Left Sidebar matching User's Image 1 -->
-        <aside class="dashboard-sidebar">
-            <a href="/dashboard" class="sidebar-brand">
-                <i class="fa-solid fa-shield-halved logo-icon"></i>
-                <div class="brand-text">
-                    <span class="brand-title">CLOUD<span class="text-cyan">ZTA</span></span>
-                    <span class="brand-sub">Zero-Trust Console</span>
-                </div>
-            </a>
+<body class="soc-body">
+    <!-- Top Futuristic Header Bar -->
+    <header class="soc-topbar">
+        <a href="/dashboard" class="soc-brand">
+            <div class="soc-brand-shield">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <div class="soc-brand-title">Cloud ZTA</div>
+                <div class="soc-brand-sub">Zero-Trust Security</div>
+            </div>
+        </a>
 
-            <ul class="sidebar-menu">
-                <li><a href="/dashboard" class="sidebar-link active"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
-                <li><a href="/setup" class="sidebar-link"><i class="fa-solid fa-user-gear"></i> Security Profile</a></li>
-                <li><a href="/alerts" class="sidebar-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts & Misconfigs</a></li>
-                <li><a href="/reports" class="sidebar-link"><i class="fa-solid fa-file-shield"></i> Audit Reports</a></li>
-                <li><a href="/presentation" class="sidebar-link"><i class="fa-solid fa-person-chalkboard"></i> PPT Slides</a></li>
-                <li><a href="/settings" class="sidebar-link"><i class="fa-solid fa-gear"></i> Settings</a></li>
-                <li><a href="/logout" class="sidebar-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
-            </ul>
+        <div class="soc-center-motto">
+            <span>Monitor</span>
+            <span class="motto-dot">&bull;</span>
+            <span>Analyze</span>
+            <span class="motto-dot">&bull;</span>
+            <span>Protect</span>
+        </div>
 
-            <!-- Bottom User Profile Pill matching User's Image 1 -->
-            <div class="sidebar-user-card">
-                <div class="user-card-top">
-                    <div class="avatar-circle-sm">{{ current_user[0]|upper }}</div>
-                    <div>
-                        <div class="user-meta-name">{{ current_user }}</div>
-                        <div class="user-meta-role">{{ current_role }}</div>
-                    </div>
+        <div class="soc-topbar-right">
+            <button type="button" class="soc-live-pill" onclick="toggleLiveTraffic()" title="Toggle Live Telemetry Stream">
+                <span class="pulse-dot" id="streamDot"></span>
+                <span id="streamStatusText">Live</span>
+            </button>
+
+            <div class="soc-clock-box">
+                <i class="fa-regular fa-clock"></i>
+                <div>
+                    <div class="soc-clock-time" id="socClockTime">--:--:--</div>
+                    <div class="soc-clock-date" id="socClockDate">--- --, ----</div>
                 </div>
-                <div class="user-session-timer-bar">
-                    <span><i class="fa-regular fa-clock"></i> Session:</span>
-                    <span class="timer-val" id="liveSessionTimer">00:00:00</span>
+            </div>
+
+            <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                <i class="fa-solid fa-sun"></i>
+                <span class="theme-toggle-label">Light</span>
+            </button>
+
+            <button type="button" class="btn btn-xs btn-primary" onclick="triggerScan(this)" title="Run Multi-Cloud Zero-Trust Scan">
+                <i class="fa-solid fa-bolt"></i> Scan
+            </button>
+
+            <button type="button" class="btn btn-xs btn-outline btn-attack" onclick="openAttackModal()" title="Simulate Cloud Cyber Attack">
+                <i class="fa-solid fa-skull-crossbones"></i> Attack Sim
+            </button>
+
+            <div class="soc-avatar" title="{{ current_user }} ({{ current_role }})">
+                {{ current_user[0]|upper }}
+            </div>
+        </div>
+    </header>
+
+    <div class="soc-shell">
+        <!-- Left Navigation Sidebar -->
+        <aside class="soc-sidebar">
+            <nav class="soc-nav-list">
+                <a href="/dashboard" class="soc-nav-item active">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#security-logs-section" class="soc-nav-item">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>Security Logs</span>
+                </a>
+                <a href="#elk-stack-section" class="soc-nav-item">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span>ELK Stack</span>
+                </a>
+                <a href="#chromosynthesis-section" class="soc-nav-item">
+                    <i class="fa-solid fa-atom"></i>
+                    <span>Chromosynthesis</span>
+                </a>
+
+                <div class="soc-nav-group-title">
+                    <i class="fa-solid fa-cloud"></i>
+                    <span>Cloud Providers</span>
                 </div>
-                <div style="font-size: 0.68rem; color: var(--text-muted); text-align: center;">
-                    Logged in at: <strong>{{ login_time }}</strong>
+                <div class="soc-cloud-sublist">
+                    <a href="/alerts?cloud=AWS" class="soc-cloud-item">
+                        <span class="cloud-dot dot-aws"></span>
+                        <span>AWS</span>
+                    </a>
+                    <a href="/alerts?cloud=Azure" class="soc-cloud-item">
+                        <span class="cloud-dot dot-azure"></span>
+                        <span>Azure</span>
+                    </a>
+                    <a href="/alerts?cloud=GCP" class="soc-cloud-item">
+                        <span class="cloud-dot dot-gcp"></span>
+                        <span>GCP</span>
+                    </a>
+                </div>
+
+                <a href="#pdp-sandbox-section" class="soc-nav-item">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Policies</span>
+                </a>
+                <a href="/alerts" class="soc-nav-item">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Alerts</span>
+                </a>
+                <a href="/reports" class="soc-nav-item">
+                    <i class="fa-solid fa-file-shield"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="/settings" class="soc-nav-item">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="/logout" class="soc-nav-item soc-nav-logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+
+            <!-- Bottom Zero Trust Always Verify Badge -->
+            <div class="soc-zt-badge">
+                <div class="soc-zt-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <div class="soc-zt-title">Zero Trust</div>
+                    <div class="soc-zt-sub">Always Verify</div>
                 </div>
             </div>
         </aside>
 
-        <!-- Main Dashboard View -->
-        <main class="dashboard-main-content">
-            <!-- Top Utility Bar -->
-            <div class="top-utility-bar">
-                <div class="top-badge-links">
-                    <span class="badge badge-outline"><i class="fa-solid fa-shield-halved text-cyan"></i> NIST SP 800-207</span>
-                    <a href="/metrics" target="_blank" class="badge-link badge-link-sm"><i class="fa-solid fa-server"></i> Prometheus /metrics</a>
-                    <a href="/api/elk-logs" target="_blank" class="badge-link badge-link-sm"><i class="fa-solid fa-cubes"></i> ELK Logs</a>
-                </div>
-
-                <div class="header-actions">
-                    <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
-                        <i class="fa-solid fa-sun"></i>
-                        <span class="theme-toggle-label">Light</span>
-                    </button>
-                    <div class="stream-toggle-box" onclick="toggleLiveTraffic()">
-                        <span class="pulse-dot" id="streamDot"></span>
-                        <span id="streamStatusText">Live Traffic: ACTIVE</span>
+        <!-- Main SOC Content -->
+        <main class="soc-main">
+            <!-- Row 1: 4 KPI Cards with Sparklines -->
+            <section class="soc-kpi-grid">
+                <div class="soc-card soc-kpi-card kpi-glow-cyan">
+                    <div class="soc-kpi-icon icon-bg-cyan">
+                        <i class="fa-solid fa-shield-check fa-shield-halved"></i>
                     </div>
-                    <button class="btn btn-outline btn-attack" onclick="openAttackModal()">
-                        <i class="fa-solid fa-skull-crossbones text-danger"></i> Simulate Attack
-                    </button>
-                    <button class="btn btn-primary" onclick="triggerScan(this)">
-                        <i class="fa-solid fa-bolt"></i> Run Multi-Cloud Scan
-                    </button>
-                    {% if latest_scan %}
-                    <a href="/report/download/{{ latest_scan.id }}" class="btn btn-secondary">
-                        <i class="fa-solid fa-file-pdf"></i> PDF Audit
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- Page Title -->
-            <div class="dashboard-header" style="margin-bottom: 1.5rem;">
-                <div>
-                    <h1 class="page-title">Executive Multi-Cloud Security Dashboard</h1>
-                    <p class="page-subtitle">
-                        Continuous Zero-Trust Architecture Policy Modeling & Cost-Aware Optimization for Enterprise SaaS.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Metric KPI Cards Row -->
-            {% if latest_scan %}
-            <div class="cards-grid grid-5">
-                <!-- Card 1: Zero-Trust Composite Score -->
-                <div class="card kpi-card">
-                    <div class="kpi-top">
-                        <span class="kpi-title">Zero-Trust Trust Score</span>
-                        <i class="fa-solid fa-fingerprint kpi-icon text-cyan"></i>
+                    <div class="soc-kpi-meta">
+                        <span class="soc-kpi-label">Total Events</span>
+                        <div class="soc-kpi-num" id="socKpiTotalEvents">--</div>
+                        <span class="soc-kpi-delta text-emerald"><i class="fa-solid fa-arrow-up"></i> Live Telemetry</span>
                     </div>
-                    <div class="kpi-value text-cyan" id="kpi-trust-score">{{ latest_scan.avg_trust_score }}%</div>
-                    <div class="kpi-footer">
-                        <span class="badge {% if latest_scan.avg_trust_score >= 80 %}badge-success{% elif latest_scan.avg_trust_score >= 60 %}badge-warning{% else %}badge-danger{% endif %}" id="kpi-trust-badge">
-                            {% if latest_scan.avg_trust_score >= 80 %}Optimal Posture{% elif latest_scan.avg_trust_score >= 60 %}Moderate Drift{% else %}Critical Risk{% endif %}
-                        </span>
-                        <span class="kpi-sub">Continuous PDP</span>
+                    <div class="soc-sparkline-box">
+                        <canvas id="sparkTotalEvents"></canvas>
                     </div>
                 </div>
 
-                <!-- Card 2: Risk Severity Index -->
-                <div class="card kpi-card">
-                    <div class="kpi-top">
-                        <span class="kpi-title">Multi-Cloud Risk Score</span>
-                        <i class="fa-solid fa-radiation kpi-icon text-danger"></i>
+                <div class="soc-card soc-kpi-card kpi-glow-blue">
+                    <div class="soc-kpi-icon icon-bg-blue">
+                        <i class="fa-solid fa-lock"></i>
                     </div>
-                    <div class="kpi-value text-danger" id="kpi-risk-score">{{ latest_scan.risk_score }}/100</div>
-                    <div class="kpi-footer">
-                        <span class="badge badge-danger" id="kpi-risk-badge">Active Vulnerabilities</span>
-                        <span class="kpi-sub">AWS + Azure + GCP</span>
+                    <div class="soc-kpi-meta">
+                        <span class="soc-kpi-label">Successful Logins</span>
+                        <div class="soc-kpi-num" id="socKpiSuccessLogins">--</div>
+                        <span class="soc-kpi-delta text-emerald"><i class="fa-solid fa-arrow-up"></i> Verified ZTA</span>
                     </div>
-                </div>
-
-                <!-- Card 3: Detected Misconfigurations -->
-                <div class="card kpi-card">
-                    <div class="kpi-top">
-                        <span class="kpi-title">Misconfigurations</span>
-                        <i class="fa-solid fa-bug kpi-icon text-warning"></i>
-                    </div>
-                    <div class="kpi-value text-warning" id="kpi-misconfigs-count">{{ latest_scan.misconfigs_found }}</div>
-                    <div class="kpi-footer" id="kpi-severity-sub">
-                        <span class="text-danger font-bold"><span id="count-crit">{{ latest_scan.critical_count }}</span> Crit</span> &bull;
-                        <span class="text-orange font-bold"><span id="count-high">{{ latest_scan.high_count }}</span> High</span> &bull;
-                        <span class="text-yellow"><span id="count-med">{{ latest_scan.medium_count }}</span> Med</span>
+                    <div class="soc-sparkline-box">
+                        <canvas id="sparkSuccessLogins"></canvas>
                     </div>
                 </div>
 
-                <!-- Card 4: Posture Health Index -->
-                <div class="card kpi-card">
-                    <div class="kpi-top">
-                        <span class="kpi-title">Cloud Health Index</span>
-                        <i class="fa-solid fa-heart-pulse kpi-icon text-success"></i>
+                <div class="soc-card soc-kpi-card kpi-glow-red">
+                    <div class="soc-kpi-icon icon-bg-red">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
                     </div>
-                    <div class="kpi-value text-success" id="kpi-health-index">{{ latest_scan.health_index }}%</div>
-                    <div class="kpi-footer">
-                        <span class="kpi-sub" id="kpi-counts-sub">{{ active_count }} Active | {{ remediated_count }} Remediated</span>
+                    <div class="soc-kpi-meta">
+                        <span class="soc-kpi-label">Failed Logins</span>
+                        <div class="soc-kpi-num" id="socKpiFailedLogins">--</div>
+                        <span class="soc-kpi-delta text-danger"><i class="fa-solid fa-arrow-up"></i> Blocked / MFA</span>
+                    </div>
+                    <div class="soc-sparkline-box">
+                        <canvas id="sparkFailedLogins"></canvas>
                     </div>
                 </div>
 
-                <!-- Card 5: Net Cost Optimization -->
-                <div class="card kpi-card kpi-card-highlight">
-                    <div class="kpi-top">
-                        <span class="kpi-title">Cost-Aware Savings</span>
-                        <i class="fa-solid fa-sack-dollar kpi-icon text-emerald"></i>
+                <div class="soc-card soc-kpi-card kpi-glow-purple">
+                    <div class="soc-kpi-icon icon-bg-purple">
+                        <i class="fa-solid fa-circle-exclamation"></i>
                     </div>
-                    <div class="kpi-value text-emerald" id="kpi-cost-savings">${{ "{:,.0f}".format(latest_scan.net_savings) }}</div>
-                    <div class="kpi-footer">
-                        <span class="badge badge-success">+{{ "{:,.0f}".format(latest_scan.overall_roi) }}% ROI</span>
-                        <span class="kpi-sub">Breach Loss Prevented</span>
+                    <div class="soc-kpi-meta">
+                        <span class="soc-kpi-label">Security Alerts</span>
+                        <div class="soc-kpi-num" id="kpi-misconfigs-count">{{ latest_scan.misconfigs_found if latest_scan else 0 }}</div>
+                        <span class="soc-kpi-delta text-cyan"><i class="fa-solid fa-shield-virus"></i> Active Findings</span>
+                    </div>
+                    <div class="soc-sparkline-box">
+                        <canvas id="sparkSecurityAlerts"></canvas>
                     </div>
                 </div>
-            </div>
-            {% endif %}
+            </section>
 
-            <!-- Interactive Multi-Cloud Topology Map -->
-            <div class="card topology-card">
-                <div class="topology-header">
-                    <div>
-                        <h3 class="card-title"><i class="fa-solid fa-diagram-project text-cyan"></i> Multi-Cloud Zero-Trust Perimeter Topology Map</h3>
-                        <p class="chart-sub">Live visual perimeter: Autonomous verification between SaaS Microservices & Cloud Providers</p>
+            <!-- Row 2: Access Trends + Multi-Cloud Security Events + Event Severity -->
+            <section class="soc-row-mid1">
+                <div class="soc-card">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-chart-simple text-cyan"></i>
+                            <span>Access Trends</span>
+                        </div>
+                        <div class="soc-inline-legend">
+                            <span><i class="dot-legend bg-emerald"></i> Successful</span>
+                            <span><i class="dot-legend bg-crimson"></i> Failed</span>
+                        </div>
                     </div>
-                    <span class="badge badge-cyan"><i class="fa-solid fa-shield-halved"></i> Active PDP Boundary</span>
+                    <div class="soc-chart-wrap">
+                        <canvas id="accessTrendsChart"></canvas>
+                    </div>
                 </div>
-                <div class="topology-grid">
-                    <!-- AWS Node -->
-                    <div class="topo-node topo-aws">
-                        <div class="topo-node-header">
-                            <i class="fa-brands fa-aws topo-icon aws-color"></i>
-                            <div>
-                                <strong>AWS Production Cluster</strong>
-                                <span class="topo-sub">us-east-1 (5 Assets Monitored)</span>
+
+                <div class="soc-card">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-cloud text-cyan"></i>
+                            <span>Multi-Cloud Security Events</span>
+                        </div>
+                    </div>
+                    <div class="soc-donut-layout">
+                        <div class="soc-donut-wrap">
+                            <canvas id="multiCloudDonutChart"></canvas>
+                            <div class="soc-donut-center">
+                                <strong id="multiCloudCenterTotal">--</strong>
+                                <span>Total Events</span>
                             </div>
                         </div>
-                        <div class="topo-badge-row">
-                            <span class="badge badge-critical">S3 Public PII</span>
-                            <span class="badge badge-high">IAM Wildcard</span>
-                            <span class="badge badge-high">Port 22 SSH</span>
-                        </div>
-                        <div class="topo-status-line">
-                            <span class="status-indicator status-active"><span class="pulse-dot-sm"></span> Boundary Checked</span>
+                        <ul class="soc-donut-legend" id="multiCloudLegend">
+                            <li><span><i class="dot-legend dot-aws"></i> AWS</span> <strong id="pctAws">--%</strong></li>
+                            <li><span><i class="dot-legend dot-azure"></i> Azure</span> <strong id="pctAzure">--%</strong></li>
+                            <li><span><i class="dot-legend dot-gcp"></i> GCP</span> <strong id="pctGcp">--%</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="soc-card">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-shield-virus text-danger"></i>
+                            <span>Event Severity</span>
                         </div>
                     </div>
-
-                    <!-- Central Zero-Trust PDP Engine Node -->
-                    <div class="topo-node topo-center">
-                        <div class="pdp-engine-box">
-                            <i class="fa-solid fa-fingerprint pdp-center-icon"></i>
-                            <h4 class="pdp-center-title">Zero-Trust PDP Engine</h4>
-                            <span class="pdp-center-sub">NIST SP 800-207 Policy Decision Point</span>
-                        </div>
-                        <div class="pdp-vectors-summary">
-                            <span><i class="fa-solid fa-user-check text-cyan"></i> Identity (35%)</span>
-                            <span><i class="fa-solid fa-user-shield text-purple"></i> Role (25%)</span>
-                            <span><i class="fa-solid fa-laptop-medical text-emerald"></i> Device (25%)</span>
-                            <span><i class="fa-solid fa-location-crosshairs text-warning"></i> Context (15%)</span>
-                        </div>
-                    </div>
-
-                    <!-- Azure Node -->
-                    <div class="topo-node topo-azure">
-                        <div class="topo-node-header">
-                            <i class="fa-brands fa-microsoft topo-icon azure-color"></i>
-                            <div>
-                                <strong>Azure Enterprise Tenant</strong>
-                                <span class="topo-sub">eastus2 (5 Assets Monitored)</span>
+                    <div class="soc-donut-layout">
+                        <div class="soc-donut-wrap">
+                            <canvas id="eventSeverityDonutChart"></canvas>
+                            <div class="soc-donut-center">
+                                <strong id="severityCenterTotal">{{ latest_scan.misconfigs_found if latest_scan else 0 }}</strong>
+                                <span>Alerts</span>
                             </div>
                         </div>
-                        <div class="topo-badge-row">
-                            <span class="badge badge-critical">SQL 0.0.0.0/0</span>
-                            <span class="badge badge-critical">KeyVault Purge</span>
-                            <span class="badge badge-high">BYOD Bypass</span>
+                        <ul class="soc-donut-legend">
+                            <li><span><i class="dot-legend bg-crimson"></i> Critical</span> <strong id="sevCountCrit">{{ latest_scan.critical_count if latest_scan else 0 }}</strong></li>
+                            <li><span><i class="dot-legend bg-orange"></i> High</span> <strong id="sevCountHigh">{{ latest_scan.high_count if latest_scan else 0 }}</strong></li>
+                            <li><span><i class="dot-legend bg-amber"></i> Medium</span> <strong id="sevCountMed">{{ latest_scan.medium_count if latest_scan else 0 }}</strong></li>
+                            <li><span><i class="dot-legend bg-blue"></i> Low</span> <strong id="sevCountLow">{{ latest_scan.low_count if latest_scan else 0 }}</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 3: ELK Stack Monitoring + Chromosynthesis Analytics -->
+            <section class="soc-row-mid2">
+                <!-- ELK Stack Monitoring -->
+                <div class="soc-card" id="elk-stack-section">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-layer-group text-cyan"></i>
+                            <span>ELK Stack Monitoring</span>
                         </div>
-                        <div class="topo-status-line">
-                            <span class="status-indicator status-active"><span class="pulse-dot-sm"></span> Boundary Checked</span>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <a id="kibanaDashboardLink" href="#" target="_blank" class="btn btn-xs btn-outline" style="display:none;">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Kibana
+                            </a>
+                            <span class="soc-status-pill" id="elkOverallBadge">Checking...</span>
                         </div>
                     </div>
 
-                    <!-- GCP Node -->
-                    <div class="topo-node topo-gcp">
-                        <div class="topo-node-header">
-                            <i class="fa-brands fa-google topo-icon gcp-color"></i>
-                            <div>
-                                <strong>GCP Analytics & ML Lake</strong>
-                                <span class="topo-sub">us-central1 (5 Assets Monitored)</span>
-                            </div>
+                    <div class="elk-services-grid">
+                        <div class="elk-service-card">
+                            <div class="elk-svc-icon elk-es-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                            <div class="elk-svc-name">Elasticsearch</div>
+                            <div class="elk-svc-state" id="esStatusText">Checking...</div>
+                            <div class="elk-svc-sub"><span class="elk-dot" id="esStatusDot"></span> <span id="esUptimeText">--</span></div>
                         </div>
-                        <div class="topo-badge-row">
-                            <span class="badge badge-critical">GCS allAuthUsers</span>
-                            <span class="badge badge-critical">Org Admin SA</span>
-                            <span class="badge badge-high">GKE Metadata</span>
+
+                        <div class="elk-service-card">
+                            <div class="elk-svc-icon elk-ls-icon"><i class="fa-solid fa-filter"></i></div>
+                            <div class="elk-svc-name">Logstash</div>
+                            <div class="elk-svc-state" id="lsStatusText">Checking...</div>
+                            <div class="elk-svc-sub"><span class="elk-dot" id="lsStatusDot"></span> <span id="lsUptimeText">--</span></div>
                         </div>
-                        <div class="topo-status-line">
-                            <span class="status-indicator status-active"><span class="pulse-dot-sm"></span> Boundary Checked</span>
+
+                        <div class="elk-service-card">
+                            <div class="elk-svc-icon elk-kb-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                            <div class="elk-svc-name">Kibana</div>
+                            <div class="elk-svc-state" id="kbStatusText">Checking...</div>
+                            <div class="elk-svc-sub"><span class="elk-dot" id="kbStatusDot"></span> <span id="kbUptimeText">--</span></div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Hands-on Live Zero-Trust Policy Decision Point (PDP) Evaluator -->
-            <div class="card interactive-pdp-card">
+                <!-- Chromosynthesis Analytics -->
+                <div class="soc-card" id="chromosynthesis-section">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-atom text-purple"></i>
+                            <span>Chromosynthesis Analytics</span>
+                        </div>
+                        <span class="soc-status-pill pill-active" id="chromoActiveBadge">Active</span>
+                    </div>
+
+                    <div class="chromo-body">
+                        <div class="chromo-chart-wrap">
+                            <canvas id="chromosynthesisChart"></canvas>
+                        </div>
+                        <div class="chromo-verdict-card">
+                            <div class="chromo-verdict-icon" id="chromoVerdictIcon">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div class="chromo-verdict-title">Anomaly Detection</div>
+                            <div class="chromo-verdict-sub" id="chromoVerdictText">Analyzing signals...</div>
+                            <div class="chromo-index-pill" id="chromoIndexPill">Index: --</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 4: Top Threat Sources + Recent Security Logs + Global Access Map -->
+            <section class="soc-row-bottom">
+                <!-- Top Threat Sources -->
+                <div class="soc-card">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-globe text-cyan"></i>
+                            <span>Top Threat Sources</span>
+                        </div>
+                    </div>
+                    <div class="threat-bars-list" id="topThreatSourcesList">
+                        <div class="text-muted text-xs">Loading threat sources...</div>
+                    </div>
+                </div>
+
+                <!-- Recent Searchable & Filterable Security Logs -->
+                <div class="soc-card" id="security-logs-section">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-file-shield text-cyan"></i>
+                            <span>Recent Security Logs</span>
+                        </div>
+                        <a href="/alerts" class="text-xs font-bold">View All &rarr;</a>
+                    </div>
+
+                    <div class="log-filter-bar">
+                        <input type="text" id="elkLogSearchInput" class="log-search-input" placeholder="Search user, IP, cloud, action..." oninput="debouncedLoadElkLogs()">
+                        <select id="elkCategoryFilter" class="log-filter-select" onchange="loadElkLogs()">
+                            <option value="all">All Events</option>
+                            <option value="authentication">Auth</option>
+                            <option value="policy_decision">Zero-Trust PDP</option>
+                            <option value="cloud_alert">Cloud Alerts</option>
+                        </select>
+                        <select id="elkCloudFilter" class="log-filter-select" onchange="loadElkLogs()">
+                            <option value="all">All Clouds</option>
+                            <option value="AWS">AWS</option>
+                            <option value="Azure">Azure</option>
+                            <option value="GCP">GCP</option>
+                        </select>
+                    </div>
+
+                    <div class="recent-logs-list" id="recentSecurityLogsList">
+                        <div class="text-muted text-xs">Loading ELK &amp; ZTA logs...</div>
+                    </div>
+                </div>
+
+                <!-- Global Access Map -->
+                <div class="soc-card">
+                    <div class="soc-card-header">
+                        <div class="soc-card-title">
+                            <i class="fa-solid fa-location-dot text-purple"></i>
+                            <span>Global Access Map</span>
+                        </div>
+                    </div>
+                    <div class="global-map-box">
+                        <svg viewBox="0 0 420 210" class="world-map-svg" role="img" aria-label="Global Multi-Cloud Access Map">
+                            <!-- Stylized Continents -->
+                            <path class="map-land" d="M35,52 L98,38 L122,55 L112,86 L88,104 L65,98 L45,74 Z" />
+                            <path class="map-land" d="M98,112 L134,122 L145,154 L122,188 L104,175 L96,142 Z" />
+                            <path class="map-land" d="M185,46 L236,36 L252,58 L234,76 L194,76 L180,62 Z" />
+                            <path class="map-land" d="M190,82 L242,84 L256,120 L236,168 L206,164 L196,124 Z" />
+                            <path class="map-land" d="M250,36 L352,32 L374,64 L350,96 L305,108 L266,92 L252,66 Z" />
+                            <path class="map-land" d="M324,132 L376,134 L384,168 L346,178 L322,158 Z" />
+                            <!-- Network Connection Arcs -->
+                            <path class="map-arc" d="M88,68 Q152,36 212,56" />
+                            <path class="map-arc" d="M212,56 Q275,34 328,66" />
+                            <path class="map-arc" d="M88,68 Q205,112 328,66" />
+                            <!-- Glowing Access / Threat Nodes -->
+                            <circle class="map-node node-cyan" cx="88" cy="68" r="4.5"><title>US-East (AWS / Azure)</title></circle>
+                            <circle class="map-node node-cyan" cx="62" cy="72" r="3.5"><title>US-Central (GCP)</title></circle>
+                            <circle class="map-node node-blue" cx="212" cy="56" r="4.5"><title>EU-Central (Frankfurt)</title></circle>
+                            <circle class="map-node node-red" cx="268" cy="48" r="4.5"><title>Threat Source Cluster</title></circle>
+                            <circle class="map-node node-red" cx="328" cy="66" r="4.5"><title>APAC Probe Cluster</title></circle>
+                            <circle class="map-node node-purple" cx="302" cy="86" r="3.5"><title>APAC Gateway</title></circle>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Preserved Zero-Trust Interactive PDP Sandbox -->
+            <div class="card interactive-pdp-card" id="pdp-sandbox-section">
                 <div class="chart-header">
                     <div>
                         <h3 class="card-title"><i class="fa-solid fa-sliders text-cyan"></i> Live Interactive Zero-Trust Policy Decision Point (PDP) Sandbox</h3>
                         <p class="chart-sub">Test custom access scenarios live: Select principal, role, device health, and context to evaluate the policy decision dynamically.</p>
                     </div>
-                    <span class="badge badge-outline"><i class="fa-solid fa-microchip"></i> Real-Time Mathematical Engine</span>
+                    <span class="badge badge-outline"><i class="fa-solid fa-microchip"></i> NIST SP 800-207 Engine</span>
                 </div>
 
                 <div class="interactive-pdp-grid">
-                    <!-- Left Input Controls -->
                     <div class="pdp-inputs-col">
                         <div class="form-row-grid">
                             <div class="form-field">
@@ -461,32 +450,24 @@
                         </div>
 
                         <div class="toggles-row">
-                            <label class="toggle-pill">
-                                <input type="checkbox" id="pdpToggleMdm" checked>
-                                <span>MDM Enrolled & Compliant</span>
-                            </label>
-                            <label class="toggle-pill">
-                                <input type="checkbox" id="pdpToggleDisk" checked>
-                                <span>Disk Encrypted (BitLocker)</span>
-                            </label>
-                            <label class="toggle-pill">
-                                <input type="checkbox" id="pdpToggleMfa" checked>
-                                <span>MFA Verified (FIDO2)</span>
-                            </label>
-                            <label class="toggle-pill">
-                                <input type="checkbox" id="pdpToggleVpn" checked>
-                                <span>Corporate Zero-Trust VPN</span>
-                            </label>
+                            <label class="toggle-pill"><input type="checkbox" id="pdpToggleMdm" checked><span>MDM Enrolled</span></label>
+                            <label class="toggle-pill"><input type="checkbox" id="pdpToggleDisk" checked><span>Disk Encrypted</span></label>
+                            <label class="toggle-pill"><input type="checkbox" id="pdpToggleMfa" checked><span>MFA Verified</span></label>
+                            <label class="toggle-pill"><input type="checkbox" id="pdpToggleVpn" checked><span>Zero-Trust VPN</span></label>
                         </div>
 
                         <div class="pdp-btn-row">
-                            <button class="btn btn-primary btn-lg" onclick="evaluateInteractivePDP()">
+                            <button class="btn btn-primary" onclick="evaluateInteractivePDP()">
                                 <i class="fa-solid fa-calculator"></i> Run Zero-Trust PDP Evaluation
                             </button>
+                            {% if latest_scan %}
+                            <a href="/report/download/{{ latest_scan.id }}" class="btn btn-secondary">
+                                <i class="fa-solid fa-file-pdf"></i> Download PDF Audit
+                            </a>
+                            {% endif %}
                         </div>
                     </div>
 
-                    <!-- Right Live Output Breakdown -->
                     <div class="pdp-results-col" id="pdpResultCard">
                         <div class="pdp-result-header">
                             <span class="sub-heading">PDP Evaluation Output</span>
@@ -499,31 +480,19 @@
 
                         <div class="vector-bars-list">
                             <div class="vector-item">
-                                <div class="vector-labels">
-                                    <span>Identity Verification (35%)</span>
-                                    <strong id="vecIdScore">95%</strong>
-                                </div>
+                                <div class="vector-labels"><span>Identity (35%)</span><strong id="vecIdScore">95%</strong></div>
                                 <div class="vector-bar"><div class="vector-fill bg-cyan" id="vecIdBar" style="width: 95%;"></div></div>
                             </div>
                             <div class="vector-item">
-                                <div class="vector-labels">
-                                    <span>Role & Least Privilege (25%)</span>
-                                    <strong id="vecRoleScore">90%</strong>
-                                </div>
+                                <div class="vector-labels"><span>Role (25%)</span><strong id="vecRoleScore">90%</strong></div>
                                 <div class="vector-bar"><div class="vector-fill bg-purple" id="vecRoleBar" style="width: 90%;"></div></div>
                             </div>
                             <div class="vector-item">
-                                <div class="vector-labels">
-                                    <span>Device Health & Trust (25%)</span>
-                                    <strong id="vecDevScore">100%</strong>
-                                </div>
+                                <div class="vector-labels"><span>Device (25%)</span><strong id="vecDevScore">100%</strong></div>
                                 <div class="vector-bar"><div class="vector-fill bg-emerald" id="vecDevBar" style="width: 100%;"></div></div>
                             </div>
                             <div class="vector-item">
-                                <div class="vector-labels">
-                                    <span>Context & Network Risk (15%)</span>
-                                    <strong id="vecCtxScore">98%</strong>
-                                </div>
+                                <div class="vector-labels"><span>Context (15%)</span><strong id="vecCtxScore">98%</strong></div>
                                 <div class="vector-bar"><div class="vector-fill bg-amber" id="vecCtxBar" style="width: 98%;"></div></div>
                             </div>
                         </div>
@@ -535,192 +504,12 @@
                 </div>
             </div>
 
-            <!-- Analytics Charts Grid -->
-            <div class="cards-grid grid-2 chart-grid">
-                <!-- Chart 1: Risk Severity Doughnut -->
-                <div class="card chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <h3 class="card-title">Misconfiguration Severity Distribution</h3>
-                            <p class="chart-sub">Categorized under CVSS & NIST Zero-Trust Risk Metrics</p>
-                        </div>
-                        <span class="badge badge-outline">NIST SP 800-207</span>
-                    </div>
-                    <div class="chart-wrapper">
-                        <canvas id="riskDoughnutChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 2: Multi-Cloud Provider Breakdown -->
-                <div class="card chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <h3 class="card-title">Misconfigurations by Cloud Provider</h3>
-                            <p class="chart-sub">AWS, Azure, and GCP Multi-Tenant SaaS Asset Findings</p>
-                        </div>
-                        <span class="badge badge-outline">Multi-Cloud</span>
-                    </div>
-                    <div class="chart-wrapper">
-                        <canvas id="cloudBarChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 3: Zero-Trust PDP Policy Decisions -->
-                <div class="card chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <h3 class="card-title">Zero-Trust PDP Enforcement Decisions</h3>
-                            <p class="chart-sub">ALLOW vs CHALLENGE MFA vs QUARANTINE vs DENY</p>
-                        </div>
-                        <span class="badge badge-outline">Continuous Verification</span>
-                    </div>
-                    <div class="chart-wrapper">
-                        <canvas id="pdpPieChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 4: Cost-Aware Financial Optimization -->
-                <div class="card chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <h3 class="card-title">Cost-Aware Policy Optimization (EBL vs RC)</h3>
-                            <p class="chart-sub">Expected Breach Loss vs Automated Remediation Cost</p>
-                        </div>
-                        <span class="badge badge-outline">Economic Model</span>
-                    </div>
-                    <div class="chart-wrapper">
-                        <canvas id="costComparisonChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 5: Historical Posture Trend -->
-                <div class="card chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <h3 class="card-title"><i class="fa-solid fa-chart-line text-cyan"></i> Security Posture Trend Across Scans</h3>
-                            <p class="chart-sub">Trust Score, Risk Score &amp; Health Index progression</p>
-                        </div>
-                        <span class="badge badge-cyan">Time Series</span>
-                    </div>
-                    <div class="chart-wrapper">
-                        <canvas id="postureTrendChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 6: Trust Score Distribution Histogram -->
-                <div class="card chart-card">
-                    <div class="chart-header">
-                        <div>
-                            <h3 class="card-title"><i class="fa-solid fa-chart-column text-purple"></i> Zero-Trust Score Distribution</h3>
-                            <p class="chart-sub">Evaluated access requests grouped by composite score bucket</p>
-                        </div>
-                        <span class="badge badge-purple">Histogram</span>
-                    </div>
-                    <div class="chart-wrapper">
-                        <canvas id="trustHistogramChart"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Chart 7: Full-Width Zero-Trust Pillar Coverage Radar -->
-            <div class="card chart-card" style="margin-top: 1.25rem;">
-                <div class="chart-header">
-                    <div>
-                        <h3 class="card-title"><i class="fa-solid fa-compass-drafting text-emerald"></i> Zero-Trust Pillar Findings Breakdown</h3>
-                        <p class="chart-sub">Active &amp; detected misconfigurations mapped across NIST SP 800-207 security pillars</p>
-                    </div>
-                    <span class="badge badge-success">Pillar Coverage</span>
-                </div>
-                <div class="chart-wrapper-lg">
-                    <canvas id="pillarRadarChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Active Zero-Trust PDP Continuous Verification Logs -->
+            <!-- Preserved High-Priority Misconfigurations Table -->
             <div class="card table-card">
                 <div class="table-header">
                     <div>
-                        <h3 class="card-title"><i class="fa-solid fa-fingerprint text-cyan"></i> Zero-Trust Policy Decision Point (PDP) Live Logs</h3>
-                        <p class="table-sub">Real-time adaptive session evaluations based on Identity, Role, Device Trust, and Context.</p>
-                    </div>
-                    <div class="table-actions">
-                        <span class="badge badge-cyan"><span class="pulse-dot"></span> Live PDP Stream (<span id="pdpStreamCount">{{ zt_logs|length }}</span> events)</span>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table class="data-table" id="ztLogsTable">
-                        <thead>
-                            <tr>
-                                <th>User / Service Identity</th>
-                                <th>Role & Permissions</th>
-                                <th>Target Resource</th>
-                                <th>Device Health</th>
-                                <th>Context / Location</th>
-                                <th>Trust Score</th>
-                                <th>PDP Decision</th>
-                                <th>Policy Rationale</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ztLogsTableBody">
-                            {% for log in zt_logs %}
-                            <tr>
-                                <td>
-                                    <div class="identity-cell">
-                                        <i class="fa-solid {% if '@' in log.user_identity %}fa-user-astronaut{% else %}fa-microchip{% endif %}"></i>
-                                        <div>
-                                            <span class="identity-name">{{ log.user_identity }}</span>
-                                            <span class="cloud-badge cloud-{{ log.cloud_provider.lower() }}">{{ log.cloud_provider }}</span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td><span class="role-text">{{ log.user_role }}</span></td>
-                                <td><code class="code-pill">{{ log.resource_accessed }}</code></td>
-                                <td>
-                                    {% if log.is_mdm_enrolled %}
-                                    <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Compliant MDM</span>
-                                    {% else %}
-                                    <span class="badge badge-danger"><i class="fa-solid fa-triangle-exclamation"></i> Unmanaged BYOD</span>
-                                    {% endif %}
-                                    <div class="device-sub">{{ log.device_type }}</div>
-                                </td>
-                                <td>
-                                    <div class="context-cell">
-                                        <span><i class="fa-solid fa-location-dot"></i> {{ log.geo_location }}</span>
-                                        <span class="ip-sub">{{ log.source_ip }}</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="trust-meter">
-                                        <span class="trust-val font-bold {% if log.composite_trust_score >= 80 %}text-success{% elif log.composite_trust_score >= 55 %}text-warning{% else %}text-danger{% endif %}">
-                                            {{ log.composite_trust_score }}%
-                                        </span>
-                                    </div>
-                                </td>
-                                <td>
-                                    {% if log.decision == 'ALLOW' %}
-                                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> ALLOW</span>
-                                    {% elif log.decision == 'DENY' %}
-                                    <span class="badge badge-danger"><i class="fa-solid fa-ban"></i> DENY</span>
-                                    {% elif log.decision == 'QUARANTINE_DEVICE' %}
-                                    <span class="badge badge-purple"><i class="fa-solid fa-shield-virus"></i> QUARANTINE</span>
-                                    {% else %}
-                                    <span class="badge badge-warning"><i class="fa-solid fa-key"></i> STEP-UP MFA</span>
-                                    {% endif %}
-                                </td>
-                                <td class="reason-cell">{{ log.reasoning }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- High Priority Misconfigurations with Dynamic Remediation -->
-            <div class="card table-card">
-                <div class="table-header">
-                    <div>
-                        <h3 class="card-title"><i class="fa-solid fa-triangle-exclamation text-danger"></i> High-Priority Misconfigurations & Auto-Remediation</h3>
-                        <p class="table-sub">Critical and High risk findings requiring immediate Zero-Trust boundary enforcement.</p>
+                        <h3 class="card-title"><i class="fa-solid fa-triangle-exclamation text-danger"></i> High-Priority Misconfigurations &amp; Auto-Remediation</h3>
+                        <p class="table-sub">Critical and High risk findings across AWS, Azure, and GCP requiring Zero-Trust enforcement.</p>
                     </div>
                     <a href="/alerts" class="btn btn-sm btn-secondary">View All Misconfigurations</a>
                 </div>
@@ -729,7 +518,7 @@
                         <thead>
                             <tr>
                                 <th>Cloud</th>
-                                <th>Resource & Service</th>
+                                <th>Resource &amp; Service</th>
                                 <th>Misconfiguration Name</th>
                                 <th>Severity</th>
                                 <th>Zero-Trust Pillar</th>
@@ -750,9 +539,7 @@
                                     </div>
                                 </td>
                                 <td>{{ m.misconfig_name }}</td>
-                                <td>
-                                    <span class="badge badge-{{ m.risk_level.lower() }}">{{ m.risk_level }}</span>
-                                </td>
+                                <td><span class="badge badge-{{ m.risk_level.lower() }}">{{ m.risk_level }}</span></td>
                                 <td><span class="pillar-pill">{{ m.zero_trust_pillar }}</span></td>
                                 <td class="text-danger font-bold">${{ "{:,.0f}".format(m.potential_loss) }}</td>
                                 <td class="text-muted font-mono">${{ "{:,.0f}".format(m.remediation_cost) }}</td>
@@ -827,7 +614,7 @@
                 <div class="modal-btn-row">
                     <button class="btn btn-outline" onclick="closeAttackModal()">Close</button>
                     <button class="btn btn-primary" id="btnLaunchAttack" onclick="executeAttackSimulation()">
-                        <i class="fa-solid fa-play"></i> Launch Attack & Verify Zero-Trust Defense
+                        <i class="fa-solid fa-play"></i> Launch Attack &amp; Verify Zero-Trust Defense
                     </button>
                 </div>
             </div>
@@ -857,22 +644,5 @@
     <div id="toastNotification" class="toast"></div>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
-    <script>
-        // Real-Time Live Session Timer Clock in Sidebar
-        const sessionStartEpoch = {{ session_start_epoch }};
-        function updateLiveSessionTimer() {
-            const now = Math.floor(Date.now() / 1000);
-            const elapsed = Math.max(0, now - sessionStartEpoch);
-            const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
-            const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
-            const s = String(elapsed % 60).padStart(2, '0');
-            const timerElem = document.getElementById('liveSessionTimer');
-            if (timerElem) {
-                timerElem.textContent = `${h}:${m}:${s}`;
-            }
-        }
-        setInterval(updateLiveSessionTimer, 1000);
-        updateLiveSessionTimer();
-    </script>
 </body>
 </html>
