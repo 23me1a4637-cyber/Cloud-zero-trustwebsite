@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Profile Setup | Cloud Zero-Trust</title>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        .setup-page-layout {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+        }
+
+        /* Sidebar */
+        .setup-sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+        }
+
+        .setup-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--text-heading);
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            padding-left: 0.5rem;
+        }
+
+        .setup-brand i { color: var(--accent-cyan); font-size: 1.5rem; }
+
+        .setup-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            flex: 1;
+        }
+
+        .setup-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .setup-nav-item:hover, .setup-nav-item.active {
+            background-color: rgba(6, 182, 212, 0.1);
+            color: var(--accent-cyan);
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        .setup-nav-item.logout-link {
+            color: var(--accent-crimson);
+            margin-top: 1rem;
+        }
+
+        .setup-nav-item.logout-link:hover {
+            background-color: rgba(239, 68, 68, 0.15);
+            border-left-color: var(--accent-crimson);
+        }
+
+        .setup-profile-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            margin-top: auto;
+        }
+
+        .avatar-circle {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .profile-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-heading);
+        }
+
+        .profile-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content */
+        .setup-main {
+            flex: 1;
+            padding: 2.5rem 3rem;
+            overflow-y: auto;
+        }
+
+        .setup-header-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-heading);
+        }
+
+        .setup-header-sub {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Step Indicator Wizard Bar */
+        .wizard-steps {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-full);
+            padding: 0.6rem 1.5rem;
+            margin-bottom: 2.5rem;
+            max-width: 650px;
+        }
+
+        .step-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .step-pill.completed {
+            color: var(--accent-emerald);
+        }
+
+        .step-pill.active {
+            color: var(--accent-cyan);
+        }
+
+        .step-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        .step-circle.done {
+            background-color: var(--accent-emerald);
+            color: #000;
+        }
+
+        .step-circle.current {
+            background-color: var(--accent-cyan);
+            color: #000;
+        }
+
+        .step-circle.pending {
+            background-color: var(--bg-elevated);
+            color: var(--text-muted);
+        }
+
+        .step-divider {
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        /* Form Sections matching image 1 */
+        .form-section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-badge-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-badge-header i {
+            color: var(--accent-cyan);
+            font-size: 1.25rem;
+        }
+
+        .section-badge-header h3 {
+            font-size: 1.1rem;
+            color: var(--text-heading);
+        }
+
+        .section-badge-header p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .setup-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+
+        .setup-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .form-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .field-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .field-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.65rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .field-input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .form-actions-bottom {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body class="setup-page-layout">
+    <!-- Sidebar matching Image 1 -->
+    <aside class="setup-sidebar">
+        <div class="setup-brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>CLOUD<span class="text-cyan">ZTA</span></span>
+        </div>
+
+        <ul class="setup-nav">
+            <li><a href="/dashboard" class="setup-nav-item"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="/setup" class="setup-nav-item active"><i class="fa-solid fa-user-gear"></i> Security Profile</a></li>
+            <li><a href="/alerts" class="setup-nav-item"><i class="fa-solid fa-sliders"></i> Policy Controls</a></li>
+            <li><a href="/reports" class="setup-nav-item"><i class="fa-solid fa-chart-line"></i> Analytics & SIEM</a></li>
+            <li><a href="/settings" class="setup-nav-item"><i class="fa-solid fa-gear"></i> Settings</a></li>
+            <li><a href="/logout" class="setup-nav-item logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+
+        <div class="setup-profile-pill">
+            <div class="avatar-circle">{{ current_user[0]|upper }}</div>
+            <div class="profile-info">
+                <span class="profile-name">{{ current_user }}</span>
+                <span class="profile-role">{{ current_role }}</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="setup-main">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+            <div>
+                <h1 class="setup-header-title">Security Admin Profile & Multi-Cloud Setup</h1>
+                <p class="setup-header-sub">Configure your multi-tenant cloud enterprise scope for automated zero-trust policy enforcement modeling.</p>
+            </div>
+            <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                <i class="fa-solid fa-sun"></i>
+                <span class="theme-toggle-label">Light</span>
+            </button>
+        </div>
+
+        <!-- Wizard Step Bar matching Image 1 -->
+        <div class="wizard-steps">
+            <div class="step-pill completed">
+                <span class="step-circle done"><i class="fa-solid fa-check"></i></span>
+                <span>Account Verified</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-pill active">
+                <span class="step-circle current">2</span>
+                <span>Security Configuration</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-pill">
+                <span class="step-circle pending">3</span>
+                <span>Launch Dashboard</span>
+            </div>
+        </div>
+
+        <form method="POST" action="/setup">
+            <!-- Basic Information Card matching image 1 -->
+            <div class="form-section-card">
+                <div class="section-badge-header">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <div>
+                        <h3>Lead Administrator Information</h3>
+                        <p>Identity and enterprise credential details</p>
+                    </div>
+                </div>
+
+                <div class="setup-grid-2">
+                    <div class="form-field-group">
+                        <label class="field-label">Administrator Full Name</label>
+                        <input type="text" name="admin_name" class="field-input" value="Pardhu" placeholder="e.g. Pardhu">
+                    </div>
+                    <div class="form-field-group">
+                        <label class="field-label">Security Clearance Level</label>
+                        <input type="text" class="field-input" value="Level 4 (Multi-Cloud Tenant Admin)" readonly>
+                    </div>
+                </div>
+
+                <div class="setup-grid-3" style="margin-top: 1.25rem;">
+                    <div class="form-field-group">
+                        <label class="field-label">Primary Cloud Role</label>
+                        <select name="role" class="field-input">
+                            <option value="Cloud Security Lead" selected>Cloud Security Lead</option>
+                            <option value="SecOps Engineer">SecOps Engineer</option>
+                            <option value="Enterprise Architect">Enterprise Architect</option>
+                        </select>
+                    </div>
+                    <div class="form-field-group">
+                        <label class="field-label">Assigned Workstation IP</label>
+                        <input type="text" class="field-input font-mono" value="198.51.100.45 (Corporate VPN)" readonly>
+                    </div>
+                    <div class="form-field-group">
+                        <label class="field-label">MFA Authentication Status</label>
+                        <select class="field-input">
+                            <option value="FIDO2" selected>FIDO2 Hardware Key (Active)</option>
+                            <option value="TOTP">TOTP Authenticator</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Cloud SaaS Deployment Scope matching image 1 bottom section -->
+            <div class="form-section-card">
+                <div class="section-badge-header">
+                    <i class="fa-solid fa-cloud"></i>
+                    <div>
+                        <h3>Multi-Cloud Enterprise SaaS Scope</h3>
+                        <p>Simulated environments monitored by Zero-Trust Policy Decision Point</p>
+                    </div>
+                </div>
+
+                <div class="setup-grid-3">
+                    <div class="form-field-group">
+                        <label class="field-label">Primary Cloud Region</label>
+                        <select name="cloud_region" class="field-input">
+                            <option value="us-east-1" selected>us-east-1 (N. Virginia)</option>
+                            <option value="eastus2">eastus2 (Azure US)</option>
+                            <option value="us-central1">us-central1 (GCP Iowa)</option>
+                            <option value="eu-central-1">eu-central-1 (Frankfurt DR)</option>
+                        </select>
+                    </div>
+                    <div class="form-field-group">
+                        <label class="field-label">Enterprise Tenant Target</label>
+                        <input type="text" name="tenant_name" class="field-input" value="Enterprise SaaS Multi-Tenant Cluster">
+                    </div>
+                    <div class="form-field-group">
+                        <label class="field-label">Zero-Trust Baseline Policy Tier</label>
+                        <select name="risk_tier" class="field-input">
+                            <option value="Strict Zero-Trust" selected>Strict Zero-Trust (NIST SP 800-207)</option>
+                            <option value="Adaptive Commercial">Adaptive Commercial Baseline</option>
+                            <option value="Permissive Audit">Permissive Audit Mode</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Actions matching Image 1 -->
+            <div class="form-actions-bottom">
+                <a href="/dashboard" class="btn btn-outline">
+                    SKIP FOR NOW &rarr;
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fa-solid fa-floppy-disk"></i> SAVE PROFILE & LAUNCH DASHBOARD
+                </button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

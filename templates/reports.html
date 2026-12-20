@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Reports & Optimization | Cloud Zero-Trust</title>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div class="brand-text">
+                    <span class="brand-title">CLOUD<span class="accent">ZTA</span></span>
+                    <span class="brand-sub">Multi-Cloud Policy Enforcement</span>
+                </div>
+            </a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link"><i class="fa-solid fa-house"></i> Overview</a>
+                <a href="/dashboard" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a href="/alerts" class="nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts & Misconfigs</a>
+                <a href="/reports" class="nav-link active"><i class="fa-solid fa-file-shield"></i> Audit Reports</a>
+                <a href="/presentation" class="nav-link"><i class="fa-solid fa-person-chalkboard"></i> PPT Slides</a>
+                <a href="/metrics" target="_blank" class="nav-link badge-link"><i class="fa-solid fa-server"></i> Prometheus</a>
+                <a href="/api/elk-logs" target="_blank" class="nav-link badge-link"><i class="fa-solid fa-cubes"></i> ELK Logs</a>
+            </nav>
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                    <i class="fa-solid fa-sun"></i>
+                    <span class="theme-toggle-label">Light</span>
+                </button>
+                <a href="/logout" class="btn btn-outline" style="border-color: var(--accent-crimson); color: var(--accent-crimson); padding: 0.45rem 0.85rem; font-size: 0.82rem;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                <button class="btn btn-primary" onclick="triggerScan(this)">
+                    <i class="fa-solid fa-bolt"></i> Run Scan
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <!-- Page Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1 class="page-title">Compliance Reports & Cost-Aware Optimization</h1>
+                <p class="page-subtitle">
+                    Historical scan audit trails, downloadable PDF reports, and telemetry validation.
+                </p>
+            </div>
+            {% if latest_scan %}
+            <div class="header-actions">
+                <a href="/report/download/{{ latest_scan.id }}" class="btn btn-primary">
+                    <i class="fa-solid fa-file-pdf"></i> Download Latest PDF Report
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Section 1: Cost-Aware Adaptive Policy Optimization (Extension Methodology) -->
+        <div class="card optimization-section">
+            <div class="opt-header">
+                <div>
+                    <span class="sub-heading">Extension Methodology</span>
+                    <h2 class="card-title"><i class="fa-solid fa-chart-line text-emerald"></i> Cost-Aware Adaptive Security Policy Optimization</h2>
+                    <p class="chart-sub">
+                        Mathematical modeling layer balancing potential data breach loss against remediation investment to algorithmically determine the optimal enforcement strategy.
+                    </p>
+                </div>
+                <span class="badge badge-success"><i class="fa-solid fa-calculator"></i> Algorithmic Optimizer</span>
+            </div>
+
+            <!-- Mathematical Formula Banner -->
+            <div class="formula-box">
+                <div class="formula-line">
+                    <span class="formula-label">Expected Breach Loss (EBL):</span>
+                    <code>EBL = Potential Data Loss ($) &times; Exploit Probability (P)</code>
+                </div>
+                <div class="formula-line">
+                    <span class="formula-label">Net Cost Benefit:</span>
+                    <code>Net Benefit ($) = EBL - Remediation Cost (RC)</code>
+                </div>
+                <div class="formula-line">
+                    <span class="formula-label">Security ROI (%):</span>
+                    <code>ROI = ((EBL - RC) / RC) &times; 100</code>
+                </div>
+            </div>
+
+            <!-- Optimization Financial Stats Cards -->
+            <div class="cards-grid grid-4 opt-kpi-grid">
+                <div class="opt-stat-card">
+                    <span class="opt-stat-label">Total Breach Exposure</span>
+                    <span class="opt-stat-val text-danger">${{ "{:,.0f}".format(opt_data.total_exposure) }}</span>
+                    <span class="opt-stat-sub">Cumulative Asset Liability</span>
+                </div>
+                <div class="opt-stat-card">
+                    <span class="opt-stat-label">Expected Breach Loss (EBL)</span>
+                    <span class="opt-stat-val text-warning">${{ "{:,.0f}".format(opt_data.total_expected_loss) }}</span>
+                    <span class="opt-stat-sub">Probability-Weighted Loss</span>
+                </div>
+                <div class="opt-stat-card">
+                    <span class="opt-stat-label">Total Remediation Cost</span>
+                    <span class="opt-stat-val text-cyan">${{ "{:,.0f}".format(opt_data.total_remediation_cost) }}</span>
+                    <span class="opt-stat-sub">Engineering & Tooling Cost</span>
+                </div>
+                <div class="opt-stat-card">
+                    <span class="opt-stat-label">Net Financial Savings</span>
+                    <span class="opt-stat-val text-emerald">${{ "{:,.0f}".format(opt_data.total_net_benefit) }}</span>
+                    <span class="opt-stat-sub">Security ROI: +{{ "{:,.0f}".format(opt_data.overall_roi) }}%</span>
+                </div>
+            </div>
+
+            <!-- Optimization Details Table -->
+            <div class="table-responsive" style="margin-top: 1.5rem;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Finding / Asset</th>
+                            <th>Cloud</th>
+                            <th>Severity</th>
+                            <th>Potential Loss</th>
+                            <th>Prob (P)</th>
+                            <th>Expected Loss (EBL)</th>
+                            <th>Fix Cost (RC)</th>
+                            <th>Net Savings</th>
+                            <th>Adaptive Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in opt_data.optimized_items %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.misconfig_name }}</strong>
+                                <div class="font-mono text-muted text-xs">{{ item.resource_name }}</div>
+                            </td>
+                            <td><span class="cloud-badge cloud-{{ item.cloud_provider.lower() }}">{{ item.cloud_provider }}</span></td>
+                            <td><span class="badge badge-{{ item.risk_level.lower() }}">{{ item.risk_level }}</span></td>
+                            <td class="font-mono text-danger">${{ "{:,.0f}".format(item.potential_loss) }}</td>
+                            <td class="font-mono">{{ "{:.0f}%".format(item.exploit_probability * 100) }}</td>
+                            <td class="font-mono text-warning font-bold">${{ "{:,.0f}".format(item.expected_breach_loss) }}</td>
+                            <td class="font-mono text-muted">${{ "{:,.0f}".format(item.remediation_cost) }}</td>
+                            <td class="font-mono text-emerald font-bold">+${{ "{:,.0f}".format(item.net_savings) }}</td>
+                            <td>
+                                <span class="badge badge-outline text-cyan">
+                                    {{ item.policy_action.replace('_', ' ') }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 1.5: Visual Analytics Graphs -->
+        <div class="cards-grid grid-2" style="margin-bottom: 2rem;">
+            <div class="card chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="card-title"><i class="fa-solid fa-chart-area text-cyan"></i> Scan History: Findings &amp; Net Savings</h3>
+                        <p class="chart-sub">Dual-axis comparison across historical audits</p>
+                    </div>
+                    <span class="badge badge-cyan">Audit Trend</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="reportsHistoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="card-title"><i class="fa-solid fa-sack-dollar text-emerald"></i> Security ROI by Cloud Provider</h3>
+                        <p class="chart-sub">Return on remediation investment (%) per platform</p>
+                    </div>
+                    <span class="badge badge-success">ROI %</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="reportsRoiChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card chart-card" style="margin-bottom: 2rem;">
+            <div class="chart-header">
+                <div>
+                    <h3 class="card-title"><i class="fa-solid fa-scale-balanced text-warning"></i> Expected Breach Loss (EBL) vs Remediation Cost (RC)</h3>
+                    <p class="chart-sub">Top findings ranked by financial exposure compared against fix investment</p>
+                </div>
+                <span class="badge badge-outline">Top 8 Findings</span>
+            </div>
+            <div class="chart-wrapper-lg">
+                <canvas id="reportsCostFindingChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Section 2: Historical Scan Audit Trails & PDF Downloads -->
+        <div class="card table-card">
+            <div class="table-header">
+                <div>
+                    <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left text-cyan"></i> Multi-Cloud Scan Audit History</h3>
+                    <p class="table-sub">Immutable compliance log of all automated scans, trust scores, and generated reports.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Scan ID</th>
+                            <th>Timestamp</th>
+                            <th>Environments</th>
+                            <th>Resources</th>
+                            <th>Findings</th>
+                            <th>Trust Score</th>
+                            <th>Risk Score</th>
+                            <th>Net Savings</th>
+                            <th>Audit Report</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in scans %}
+                        <tr>
+                            <td><strong class="text-cyan">#{{ "%04d"|format(s.id) }}</strong></td>
+                            <td class="text-muted"><i class="fa-regular fa-calendar"></i> {{ s.timestamp }}</td>
+                            <td><span class="badge badge-outline">{{ s.cloud_providers }}</span></td>
+                            <td>{{ s.total_scanned }}</td>
+                            <td>
+                                <span class="badge badge-danger font-bold">{{ s.misconfigs_found }}</span>
+                                <span class="text-xs text-muted">({{ s.critical_count }} Crit)</span>
+                            </td>
+                            <td>
+                                <span class="font-bold {% if s.avg_trust_score >= 80 %}text-success{% elif s.avg_trust_score >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                    {{ s.avg_trust_score }}%
+                                </span>
+                            </td>
+                            <td><span class="text-danger font-bold">{{ s.risk_score }}</span></td>
+                            <td class="text-emerald font-bold font-mono">+${{ "{:,.0f}".format(s.net_savings) }}</td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <a href="/report/download/{{ s.id }}" class="btn btn-xs btn-primary" title="Download Official PDF Report">
+                                        <i class="fa-solid fa-file-pdf"></i> PDF
+                                    </a>
+                                    <a href="/report/view/{{ s.id }}" target="_blank" class="btn btn-xs btn-outline" title="Printable HTML Report">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 3: Real-Time Telemetry Validation Preview (Prometheus & ELK) -->
+        <div class="cards-grid grid-2 telemetry-grid">
+            <!-- Prometheus Preview -->
+            <div class="card telemetry-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="card-title"><i class="fa-solid fa-server text-warning"></i> Prometheus & Grafana Metrics</h3>
+                        <p class="chart-sub">OpenMetrics scrapable exposition endpoint</p>
+                    </div>
+                    <a href="/metrics" target="_blank" class="btn btn-xs btn-secondary">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open /metrics
+                    </a>
+                </div>
+                <div class="code-terminal">
+                    <pre><code># HELP zt_multi_cloud_trust_score Zero-Trust composite score (0-100)
+# TYPE zt_multi_cloud_trust_score gauge
+zt_multi_cloud_trust_score {{ latest_scan.avg_trust_score if latest_scan else 64.5 }}
+
+# HELP zt_cloud_risk_score Aggregate multi-cloud security risk index
+# TYPE zt_cloud_risk_score gauge
+zt_cloud_risk_score {{ latest_scan.risk_score if latest_scan else 78.0 }}
+
+# HELP zt_cost_optimization_net_savings_dollars Net financial savings
+# TYPE zt_cost_optimization_net_savings_dollars gauge
+zt_cost_optimization_net_savings_dollars {{ latest_scan.net_savings if latest_scan else 607190.0 }}
+
+# HELP zt_misconfigurations_total Detected misconfigurations
+# TYPE zt_misconfigurations_total gauge
+zt_misconfigurations_total{risk="critical"} {{ latest_scan.critical_count if latest_scan else 5 }}
+zt_misconfigurations_total{risk="high"} {{ latest_scan.high_count if latest_scan else 5 }}</code></pre>
+                </div>
+            </div>
+
+            <!-- ELK Preview -->
+            <div class="card telemetry-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="card-title"><i class="fa-solid fa-cubes text-cyan"></i> ELK Stack Log Telemetry</h3>
+                        <p class="chart-sub">Elastic Common Schema (ECS) SIEM event feed</p>
+                    </div>
+                    <a href="/api/elk-logs" target="_blank" class="btn btn-xs btn-secondary">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open /api/elk-logs
+                    </a>
+                </div>
+                <div class="code-terminal">
+                    <pre><code>[
+  {
+    "@timestamp": "{{ latest_scan.timestamp if latest_scan else '2026-11-15T18:00:00Z' }}",
+    "@version": "1",
+    "event": {
+      "category": "security_posture",
+      "kind": "alert",
+      "type": "misconfiguration_detected",
+      "severity": 4
+    },
+    "cloud": { "provider": "AWS", "service": "Amazon S3" },
+    "resource": { "id": "aws-s3-prod-customer-backups" },
+    "zero_trust": { "pillar": "Data & Access Boundary" },
+    "financial_optimization": { "remediation_cost_usd": 450.0 }
+  }
+]</code></pre>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scan Progress Modal -->
+    <div id="scanModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <i class="fa-solid fa-radar radar-spin text-cyan"></i>
+                <h3 class="modal-title">Executing Multi-Cloud Zero-Trust Policy Scan...</h3>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Evaluating simulated resources across AWS, Azure, and GCP environments against CIS benchmarks and NIST SP 800-207 Zero-Trust rules.</p>
+                <div class="progress-bar-container">
+                    <div id="scanProgressBar" class="progress-bar-fill"></div>
+                </div>
+                <ul id="scanStepsList" class="scan-steps-list">
+                    <li class="active"><i class="fa-solid fa-spinner fa-spin"></i> Initializing scan...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="toast"></div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>Cloud Access Misconfiguration Detection via Zero-Trust Architecture Policy Enforcement Modeling</p>
+            <p class="footer-sub">Multi-Cloud Enterprise SaaS Deployment (AWS | Azure | GCP) &bull; Cost-Aware Policy Optimization &bull; Validated on Prometheus/Grafana + ELK</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

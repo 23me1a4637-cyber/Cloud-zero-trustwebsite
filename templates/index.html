@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Access Misconfiguration Detection | Zero-Trust Architecture</title>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Landing Page Layout Matching User's Image 2 */
+        .landing-hero-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 2.5rem;
+            align-items: center;
+            padding: 3.5rem 1rem 4rem;
+            min-height: 72vh;
+        }
+
+        .landing-hero-left {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .landing-title {
+            font-size: 3.2rem;
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            color: var(--text-heading);
+        }
+
+        .landing-title .cyan-grad {
+            background: linear-gradient(135deg, #38bdf8, #06b6d4, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .landing-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 640px;
+        }
+
+        .landing-btn-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tech-tags-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .tech-pill {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            letter-spacing: 0.02em;
+        }
+
+        .tech-pill.glow-cyan { border-color: rgba(6, 182, 212, 0.35); color: var(--accent-cyan); }
+        .tech-pill.glow-emerald { border-color: rgba(16, 185, 129, 0.35); color: var(--accent-emerald); }
+        .tech-pill.glow-purple { border-color: rgba(139, 92, 246, 0.35); color: var(--accent-purple); }
+        .tech-pill.glow-amber { border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber); }
+
+        /* Glowing Orbital Radar matching Image 2 */
+        .landing-hero-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .radar-orbit-container {
+            width: 380px;
+            height: 380px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orbit-ring-outer {
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            border: 1px dashed rgba(6, 182, 212, 0.25);
+            border-radius: 50%;
+            animation: spinOrbit 30s linear infinite;
+        }
+
+        .orbit-ring-middle {
+            position: absolute;
+            width: 270px;
+            height: 270px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            animation: spinOrbitRev 20s linear infinite;
+        }
+
+        .orbit-ring-inner {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 30px var(--accent-cyan-glow);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, var(--accent-cyan-glow) 0%, var(--bg-card) 82%);
+        }
+
+        .orbit-dot {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .orbit-dot.dot-cyan { top: -6px; left: 50%; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
+        .orbit-dot.dot-purple { bottom: -6px; left: 50%; background: var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple); }
+        .orbit-dot.dot-emerald { top: 50%; left: -6px; background: var(--accent-emerald); box-shadow: 0 0 10px var(--accent-emerald); }
+
+        .radar-center-icon {
+            font-size: 2.8rem;
+            color: #f59e0b;
+            filter: drop-shadow(0 0 15px rgba(245, 158, 11, 0.5));
+            margin-bottom: 0.3rem;
+        }
+
+        .radar-center-lbl {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--text-heading);
+            text-transform: uppercase;
+        }
+
+        .radar-center-sub {
+            font-size: 0.65rem;
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+        }
+
+        @keyframes spinOrbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinOrbitRev {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @media (max-width: 992px) {
+            .landing-hero-grid { grid-template-columns: 1fr; text-align: center; }
+            .landing-btn-row, .tech-tags-bar { justify-content: center; }
+            .landing-subtitle { margin: 0 auto; }
+            .landing-hero-right { margin-top: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar matching Image 2 -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div class="brand-text">
+                    <span class="brand-title">CLOUD<span class="accent">ZTA</span></span>
+                    <span class="brand-sub">Policy Enforcement</span>
+                </div>
+            </a>
+            <nav class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#analytics" class="nav-link">Live Graphs</a>
+                <a href="#architecture" class="nav-link">How It Works</a>
+                <a href="/presentation" class="nav-link"><i class="fa-solid fa-person-chalkboard"></i> PPT Slides</a>
+                {% if is_authenticated %}
+                <a href="/dashboard" class="nav-link font-bold text-cyan"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                {% else %}
+                <a href="/login" class="nav-link font-bold text-cyan"><i class="fa-solid fa-arrow-right-to-bracket"></i> LOGIN</a>
+                {% endif %}
+            </nav>
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                    <i class="fa-solid fa-sun"></i>
+                    <span class="theme-toggle-label">Light</span>
+                </button>
+                <a href="{% if is_authenticated %}/dashboard{% else %}/login{% endif %}" class="btn btn-primary">
+                    <i class="fa-solid fa-rocket"></i> {% if is_authenticated %}OPEN CONSOLE{% else %}GET STARTED{% endif %}
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-container">
+        <!-- Hero Section matching Image 2 -->
+        <section class="landing-hero-grid">
+            <div class="landing-hero-left">
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    <span>NIST SP 800-207 Zero-Trust Framework // Multi-Cloud Enterprise Security</span>
+                </div>
+
+                <h1 class="landing-title">
+                    Intelligent <span class="cyan-grad">Zero-Trust</span> Multi-Cloud Access Security System
+                </h1>
+
+                <p class="landing-subtitle">
+                    Advanced Policy Decision Point (PDP) continuous verification for AWS, Microsoft Azure, and Google Cloud Platform. Enhanced with <strong>Cost-Aware Adaptive Security Policy Optimization</strong> and real-time <strong>Prometheus/Grafana + ELK Stack</strong> telemetry.
+                </p>
+
+                <div class="landing-btn-row">
+                    <a href="/setup" class="btn btn-lg btn-primary">
+                        <i class="fa-solid fa-sliders"></i> START MONITORING
+                    </a>
+                    <a href="/dashboard" class="btn btn-lg btn-secondary">
+                        <i class="fa-solid fa-chart-pie"></i> LIVE DASHBOARD
+                    </a>
+                    <a href="/presentation" class="btn btn-lg btn-outline">
+                        <i class="fa-solid fa-person-chalkboard"></i> VIEW PPT SLIDES
+                    </a>
+                </div>
+
+                <!-- Tech Badges Bar matching Image 2 -->
+                <div class="tech-tags-bar" id="technology">
+                    <span class="tech-pill glow-amber"><i class="fa-brands fa-aws"></i> AWS Cloud</span>
+                    <span class="tech-pill glow-cyan"><i class="fa-brands fa-microsoft"></i> Azure Blob/SQL</span>
+                    <span class="tech-pill glow-purple"><i class="fa-brands fa-google"></i> GCP Cloud IAM</span>
+                    <span class="tech-pill glow-emerald"><i class="fa-solid fa-shield-halved"></i> NIST SP 800-207</span>
+                    <span class="tech-pill glow-cyan"><i class="fa-solid fa-server"></i> Prometheus</span>
+                    <span class="tech-pill glow-purple"><i class="fa-solid fa-cubes"></i> ELK SIEM</span>
+                    <span class="tech-pill glow-emerald"><i class="fa-brands fa-python"></i> Flask + Python</span>
+                </div>
+            </div>
+
+            <!-- Glowing Orbital Radar Node matching Image 2 -->
+            <div class="landing-hero-right">
+                <div class="radar-orbit-container">
+                    <div class="orbit-ring-outer">
+                        <span class="orbit-dot dot-cyan"></span>
+                        <span class="orbit-dot dot-purple"></span>
+                    </div>
+                    <div class="orbit-ring-middle">
+                        <span class="orbit-dot dot-emerald"></span>
+                    </div>
+                    <div class="orbit-ring-inner">
+                        <i class="fa-solid fa-shield-cat radar-center-icon"></i>
+                        <span class="radar-center-lbl">CLOUD ZTA</span>
+                        <span class="radar-center-sub">PDP V2.4 ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Status Banner -->
+        {% if latest_scan %}
+        <div class="live-status-bar" style="margin-bottom: 3.5rem;">
+            <div class="status-chip">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Last Scan: <strong>{{ latest_scan.timestamp }}</strong></span>
+            </div>
+            <div class="status-chip">
+                <i class="fa-solid fa-cloud"></i>
+                <span>Clouds Monitored: <strong>AWS, Azure, GCP</strong></span>
+            </div>
+            <div class="status-chip">
+                <i class="fa-solid fa-shield-virus"></i>
+                <span>Misconfigurations: <strong class="text-danger">{{ latest_scan.misconfigs_found }}</strong></span>
+            </div>
+            <div class="status-chip">
+                <i class="fa-solid fa-fingerprint"></i>
+                <span>Trust Score: <strong class="text-success">{{ latest_scan.avg_trust_score }}%</strong></span>
+            </div>
+            <div class="status-chip">
+                <i class="fa-solid fa-sack-dollar"></i>
+                <span>Net Financial Savings: <strong class="text-cyan">${{ "{:,.0f}".format(latest_scan.net_savings) }}</strong></span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Core Architectural Pillars -->
+        <section class="analytics-snapshot-section" id="analytics">
+            <div class="section-header">
+                <span class="sub-heading">Live Multi-Cloud Telemetry</span>
+                <h2 class="section-title">Real-Time Security &amp; Risk Graphs</h2>
+            </div>
+
+            <div class="cards-grid grid-2">
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <h3 class="card-title"><i class="fa-solid fa-cloud text-cyan"></i> Exposure by Cloud Provider &amp; Severity</h3>
+                            <p class="chart-sub">Live snapshot from AWS, Azure, and GCP assets</p>
+                        </div>
+                        <span class="badge badge-cyan">Live Data</span>
+                    </div>
+                    <div class="chart-wrapper-sm">
+                        <canvas id="homeCloudSeverityChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <h3 class="card-title"><i class="fa-solid fa-shield-halved text-purple"></i> Zero-Trust Posture Metrics</h3>
+                            <p class="chart-sub">Trust Score, Health Index, Risk &amp; Policy Enforcement</p>
+                        </div>
+                        <span class="badge badge-outline">NIST SP 800-207</span>
+                    </div>
+                    <div class="chart-wrapper-sm">
+                        <canvas id="homePostureRadarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="pillars-section" id="features">
+            <div class="section-header">
+                <span class="sub-heading">System Methodology & Core Architecture</span>
+                <h2 class="section-title">Zero-Trust Verification & Multi-Cloud Defense In Depth</h2>
+            </div>
+
+            <div class="cards-grid grid-4">
+                <div class="card pillar-card">
+                    <div class="card-icon icon-aws">
+                        <i class="fa-brands fa-aws"></i>
+                    </div>
+                    <h3 class="card-title">Multi-Cloud Detection</h3>
+                    <p class="card-text">
+                        Continuous inspection of SaaS infrastructure across AWS (S3, IAM, Security Groups), Azure (Blobs, Key Vaults, SQL Firewalls), and GCP (Cloud Storage, IAM, GKE). Identifies policy drift and public exposure.
+                    </p>
+                    <div class="pillar-tags">
+                        <span class="tag">CIS Benchmarks</span>
+                        <span class="tag">Public ACLs</span>
+                        <span class="tag">Wildcard IAM</span>
+                    </div>
+                </div>
+
+                <div class="card pillar-card">
+                    <div class="card-icon icon-zt">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <h3 class="card-title">Zero-Trust Policy PDP</h3>
+                    <p class="card-text">
+                        Policy Decision Point (PDP) continuous verification evaluating Identity, Role Least-Privilege, Device Health (MDM, BitLocker, EDR), and Contextual Environment to enforce ALLOW, STEP-UP MFA, or QUARANTINE.
+                    </p>
+                    <div class="pillar-tags">
+                        <span class="tag">Identity Trust</span>
+                        <span class="tag">Device Health</span>
+                        <span class="tag">Adaptive PDP</span>
+                    </div>
+                </div>
+
+                <div class="card pillar-card">
+                    <div class="card-icon icon-cost">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <h3 class="card-title">Cost-Aware Optimization</h3>
+                    <p class="card-text">
+                        Mathematical modeling calculating Expected Breach Loss (EBL) vs Remediation Cost (RC). Maximizes security ROI by algorithmically prioritizing automated enforcement vs scheduled maintenance windows.
+                    </p>
+                    <div class="pillar-tags">
+                        <span class="tag">EBL Model</span>
+                        <span class="tag">Remediation ROI</span>
+                        <span class="tag">Cost-Benefit</span>
+                    </div>
+                </div>
+
+                <div class="card pillar-card">
+                    <div class="card-icon icon-telemetry">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3 class="card-title">Prometheus & ELK Telemetry</h3>
+                    <p class="card-text">
+                        Real-world test validation stack exposing metrics at <code>/metrics</code> for Grafana dashboards and generating Elastic Common Schema (ECS) JSON security logs at <code>/api/elk-logs</code> for SIEM ingestion.
+                    </p>
+                    <div class="pillar-tags">
+                        <span class="tag">Prometheus</span>
+                        <span class="tag">Grafana</span>
+                        <span class="tag">ELK Stack</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulated SaaS Enterprise Environment Architecture -->
+        <section class="architecture-section" id="architecture">
+            <div class="card arch-card">
+                <div class="arch-header">
+                    <div>
+                        <span class="sub-heading">Enterprise Scope</span>
+                        <h3 class="card-title">Multi-Cloud Enterprise SaaS Deployment Topology</h3>
+                    </div>
+                    <a href="/dashboard" class="btn btn-sm btn-primary">Open Live Console</a>
+                </div>
+                <div class="cloud-nodes-grid">
+                    <div class="cloud-node aws-node">
+                        <div class="node-header">
+                            <i class="fa-brands fa-aws"></i>
+                            <span>AWS Production (us-east-1)</span>
+                        </div>
+                        <ul class="node-items">
+                            <li><i class="fa-solid fa-cube"></i> S3 Customer PII Backups</li>
+                            <li><i class="fa-solid fa-key"></i> SaaS Backend IAM Microservice Role</li>
+                            <li><i class="fa-solid fa-network-wired"></i> API Gateway & Bastion Host (SG)</li>
+                            <li><i class="fa-solid fa-database"></i> Billing Cache EBS Encrypted Volumes</li>
+                            <li><i class="fa-solid fa-list-check"></i> CloudTrail Multi-Region Audit Logs</li>
+                        </ul>
+                    </div>
+
+                    <div class="cloud-node azure-node">
+                        <div class="node-header">
+                            <i class="fa-brands fa-microsoft"></i>
+                            <span>Microsoft Azure (eastus2)</span>
+                        </div>
+                        <ul class="node-items">
+                            <li><i class="fa-solid fa-box-archive"></i> Azure Blob Storage SaaS Logs</li>
+                            <li><i class="fa-solid fa-vault"></i> Azure Key Vault (JWT Signing Certs)</li>
+                            <li><i class="fa-solid fa-database"></i> Azure SQL Multi-Tenant Catalog</li>
+                            <li><i class="fa-solid fa-id-badge"></i> Microsoft Entra ID (Azure AD) Policies</li>
+                            <li><i class="fa-solid fa-globe"></i> App Service Billing Webhooks</li>
+                        </ul>
+                    </div>
+
+                    <div class="cloud-node gcp-node">
+                        <div class="node-header">
+                            <i class="fa-brands fa-google"></i>
+                            <span>Google Cloud Platform (us-central1)</span>
+                        </div>
+                        <ul class="node-items">
+                            <li><i class="fa-solid fa-database"></i> GCS Export Analytics Data Lake</li>
+                            <li><i class="fa-solid fa-user-gear"></i> Cloud IAM Pipeline Service Accounts</li>
+                            <li><i class="fa-solid fa-dharmachakra"></i> GKE Production Microservice Cluster</li>
+                            <li><i class="fa-solid fa-receipt"></i> Cloud Logging Security Audit Sink</li>
+                            <li><i class="fa-solid fa-lock"></i> Cloud KMS Cryptographic Key Rings</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>Cloud Access Misconfiguration Detection via Zero-Trust Architecture Policy Enforcement Modeling</p>
+            <p class="footer-sub">Multi-Cloud Enterprise SaaS Deployment (AWS | Azure | GCP) &bull; Cost-Aware Policy Optimization &bull; Validated on Prometheus/Grafana + ELK</p>
+        </div>
+    </footer>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Security Audit Report #{{ scan.id }} | Zero-Trust Policy Enforcement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --bg-light: #f8fafc;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --success: #16a34a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            color: var(--text-dark);
+            background: #fff;
+            line-height: 1.5;
+            padding: 2.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #0f172a;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .report-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+        }
+        .report-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+        }
+        .badge-formal {
+            background: #0f172a;
+            color: #fff;
+            padding: 0.35rem 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 4px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+        }
+        .meta-table td {
+            padding: 0.75rem 1rem;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .meta-table td.label {
+            font-weight: 600;
+            color: var(--text-muted);
+            width: 25%;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-box {
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 6px;
+            background: #fff;
+            text-align: center;
+        }
+        .kpi-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-top: 0.25rem;
+        }
+        .kpi-lbl {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .section-heading {
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-left: 4px solid var(--primary);
+            padding-left: 0.75rem;
+            margin: 2rem 0 1rem;
+            color: #0f172a;
+        }
+        .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            margin-bottom: 2rem;
+        }
+        .audit-table th, .audit-table td {
+            border: 1px solid var(--border);
+            padding: 0.65rem 0.75rem;
+            text-align: left;
+        }
+        .audit-table th {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .risk-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .risk-critical { background: var(--danger); }
+        .risk-high { background: #ea580c; }
+        .risk-medium { background: var(--warning); }
+        .risk-low { background: var(--primary); }
+        .signature-block {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+        }
+        .sig-col {
+            width: 45%;
+        }
+        .sig-line {
+            margin-top: 2.5rem;
+            border-top: 1px solid #000;
+            padding-top: 0.35rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .print-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #0284c7;
+            color: #fff;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+        }
+        @media print {
+            body { padding: 0; }
+            .print-btn { display: none; }
+            @page { margin: 1.5cm; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <div>
+            <h1 class="report-title">SECURITY AUDIT & COMPLIANCE REPORT</h1>
+            <p class="report-subtitle">Cloud Access Misconfiguration Detection via Zero-Trust Policy Enforcement</p>
+            <p class="report-subtitle" style="font-size:0.85rem;">Multi-Cloud Enterprise SaaS: AWS &bull; Microsoft Azure &bull; Google Cloud Platform</p>
+        </div>
+        <div>
+            <span class="badge-formal">CONFIDENTIAL AUDIT</span>
+        </div>
+    </div>
+
+    <table class="meta-table">
+        <tr>
+            <td class="label">Audit Report ID</td>
+            <td><strong>#ZTA-SCAN-{{ "%04d"|format(scan.id) }}</strong></td>
+            <td class="label">Evaluation Date</td>
+            <td>{{ scan.timestamp }}</td>
+        </tr>
+        <tr>
+            <td class="label">Compliance Baseline</td>
+            <td>NIST SP 800-207 / CIS Multi-Cloud Benchmark v3.0</td>
+            <td class="label">Optimization Layer</td>
+            <td>Cost-Aware Adaptive Security Policy Optimization</td>
+        </tr>
+        <tr>
+            <td class="label">Validation Telemetry</td>
+            <td>Prometheus Exporter (/metrics) + ELK SIEM Stack</td>
+            <td class="label">Asset Scope</td>
+            <td>{{ scan.total_scanned }} Multi-Cloud SaaS Microservices & Databases</td>
+        </tr>
+    </table>
+
+    <div class="kpi-row">
+        <div class="kpi-box">
+            <div class="kpi-lbl">Composite Trust Score</div>
+            <div class="kpi-val" style="color: var(--primary);">{{ scan.avg_trust_score }}%</div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-lbl">Risk Severity Score</div>
+            <div class="kpi-val" style="color: var(--danger);">{{ scan.risk_score }}/100</div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-lbl">Misconfigurations</div>
+            <div class="kpi-val" style="color: var(--warning);">{{ scan.misconfigs_found }}</div>
+        </div>
+        <div class="kpi-box">
+            <div class="kpi-lbl">Net Cost Savings</div>
+            <div class="kpi-val" style="color: var(--success);">${{ "{:,.0f}".format(scan.net_savings) }}</div>
+        </div>
+    </div>
+
+    <h2 class="section-heading">1. Detected Cloud Misconfigurations & CIS Benchmark Violations</h2>
+    <table class="audit-table">
+        <thead>
+            <tr>
+                <th>Cloud</th>
+                <th>Resource Target</th>
+                <th>Misconfiguration Name</th>
+                <th>Risk Level</th>
+                <th>Potential Loss</th>
+                <th>Fix Cost</th>
+                <th>Recommended Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in misconfigs %}
+            <tr>
+                <td><strong>{{ m.cloud_provider }}</strong></td>
+                <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;">{{ m.resource_name }}</td>
+                <td>{{ m.misconfig_name }}</td>
+                <td><span class="risk-badge risk-{{ m.risk_level.lower() }}">{{ m.risk_level }}</span></td>
+                <td style="color: var(--danger); font-weight: 700;">${{ "{:,.0f}".format(m.potential_loss) }}</td>
+                <td>${{ "{:,.0f}".format(m.remediation_cost) }}</td>
+                <td style="font-size: 0.78rem;">{{ m.recommendation }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">2. Zero-Trust Policy Decision Point (PDP) Evaluations</h2>
+    <table class="audit-table">
+        <thead>
+            <tr>
+                <th>Identity / Principal</th>
+                <th>Role</th>
+                <th>Device Integrity</th>
+                <th>Location / Context</th>
+                <th>Trust Score</th>
+                <th>Decision</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for z in zt_logs %}
+            <tr>
+                <td><strong>{{ z.user_identity }}</strong></td>
+                <td>{{ z.user_role }}</td>
+                <td>{{ "Compliant MDM" if z.is_mdm_enrolled else "Unmanaged BYOD" }}</td>
+                <td>{{ z.geo_location }} ({{ z.source_ip }})</td>
+                <td><strong>{{ z.composite_trust_score }}%</strong></td>
+                <td><strong>{{ z.decision }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 class="section-heading">3. Cost-Aware Adaptive Security Policy Optimization (Extension Methodology)</h2>
+    <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.75rem;">
+        Applies mathematical optimization evaluating Expected Breach Loss (EBL = Exposure &times; Probability) against Remediation Cost (RC). Overall Security ROI achieved: <strong>+{{ "{:,.0f}".format(opt_data.overall_roi) }}%</strong> with net financial preservation of <strong>${{ "{:,.0f}".format(opt_data.total_net_benefit) }}</strong>.
+    </p>
+
+    <div class="signature-block">
+        <div class="sig-col">
+            <p><strong>Candidate / Project Lead:</strong></p>
+            <div class="sig-line">Project Lead / Security Evaluator Signature</div>
+        </div>
+        <div class="sig-col">
+            <p><strong>Internal Faculty Guide / External Examiner:</strong></p>
+            <div class="sig-line">Evaluator Signature & Seal</div>
+        </div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">
+        &#128438; Print / Save as PDF
+    </button>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Alerts & Misconfigurations | Cloud Zero-Trust</title>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div class="brand-text">
+                    <span class="brand-title">CLOUD<span class="accent">ZTA</span></span>
+                    <span class="brand-sub">Multi-Cloud Policy Enforcement</span>
+                </div>
+            </a>
+            <nav class="nav-links">
+                <a href="/" class="nav-link"><i class="fa-solid fa-house"></i> Overview</a>
+                <a href="/dashboard" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a href="/alerts" class="nav-link active"><i class="fa-solid fa-triangle-exclamation"></i> Alerts & Misconfigs</a>
+                <a href="/reports" class="nav-link"><i class="fa-solid fa-file-shield"></i> Audit Reports</a>
+                <a href="/presentation" class="nav-link"><i class="fa-solid fa-person-chalkboard"></i> PPT Slides</a>
+                <a href="/metrics" target="_blank" class="nav-link badge-link"><i class="fa-solid fa-server"></i> Prometheus</a>
+                <a href="/api/elk-logs" target="_blank" class="nav-link badge-link"><i class="fa-solid fa-cubes"></i> ELK Logs</a>
+            </nav>
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                    <i class="fa-solid fa-sun"></i>
+                    <span class="theme-toggle-label">Light</span>
+                </button>
+                <a href="/logout" class="btn btn-outline" style="border-color: var(--accent-crimson); color: var(--accent-crimson); padding: 0.45rem 0.85rem; font-size: 0.82rem;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                <button class="btn btn-primary" onclick="triggerScan(this)">
+                    <i class="fa-solid fa-bolt"></i> Run Scan
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <!-- Page Title & Controls -->
+        <div class="dashboard-header">
+            <div>
+                <h1 class="page-title">Multi-Cloud Misconfigurations & Zero-Trust Violations</h1>
+                <p class="page-subtitle">
+                    Automated posture assessment against CIS Cloud Benchmarks & NIST SP 800-207 Zero-Trust Architecture.
+                </p>
+            </div>
+            <div class="header-actions">
+                <span class="badge badge-outline"><i class="fa-solid fa-list-check"></i> Showing {{ alerts|length }} Findings</span>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="card filter-card">
+            <form method="GET" action="/alerts" class="filter-form">
+                <div class="filter-group">
+                    <label><i class="fa-solid fa-cloud"></i> Cloud Provider</label>
+                    <select name="cloud" class="form-select" onchange="this.form.submit()">
+                        <option value="All" {% if cloud_filter == 'All' %}selected{% endif %}>All Cloud Providers</option>
+                        <option value="AWS" {% if cloud_filter == 'AWS' %}selected{% endif %}>Amazon Web Services (AWS)</option>
+                        <option value="Azure" {% if cloud_filter == 'Azure' %}selected{% endif %}>Microsoft Azure</option>
+                        <option value="GCP" {% if cloud_filter == 'GCP' %}selected{% endif %}>Google Cloud Platform (GCP)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fa-solid fa-shield-halved"></i> Risk Severity</label>
+                    <select name="risk" class="form-select" onchange="this.form.submit()">
+                        <option value="All" {% if risk_filter == 'All' %}selected{% endif %}>All Severities</option>
+                        <option value="Critical" {% if risk_filter == 'Critical' %}selected{% endif %}>Critical Risk</option>
+                        <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High Risk</option>
+                        <option value="Medium" {% if risk_filter == 'Medium' %}selected{% endif %}>Medium Risk</option>
+                        <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low Risk</option>
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <a href="/alerts" class="btn btn-sm btn-outline"><i class="fa-solid fa-rotate-left"></i> Reset Filters</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Alerts Analytics Charts -->
+        <div class="cards-grid grid-3" style="margin-bottom: 1.5rem;">
+            <div class="card chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="card-title"><i class="fa-solid fa-layer-group text-cyan"></i> Severity by Cloud</h3>
+                        <p class="chart-sub">Stacked AWS / Azure / GCP risk</p>
+                    </div>
+                </div>
+                <div class="chart-wrapper-sm">
+                    <canvas id="alertsCloudSeverityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="card-title"><i class="fa-solid fa-check-double text-emerald"></i> Remediation Status</h3>
+                        <p class="chart-sub">Active vs enforced policies</p>
+                    </div>
+                </div>
+                <div class="chart-wrapper-sm">
+                    <canvas id="alertsStatusChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 class="card-title"><i class="fa-solid fa-bars-staggered text-purple"></i> Zero-Trust Pillars</h3>
+                        <p class="chart-sub">Violations per NIST pillar</p>
+                    </div>
+                </div>
+                <div class="chart-wrapper-sm">
+                    <canvas id="alertsPillarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Misconfigurations List -->
+        <div class="alerts-container">
+            {% if alerts %}
+                {% for a in alerts %}
+                <div class="card alert-card border-{{ a.risk_level.lower() }}" id="alert-card-{{ a.id }}">
+                    <div class="alert-top">
+                        <div class="alert-title-group">
+                            <span class="badge badge-{{ a.risk_level.lower() }}">{{ a.risk_level }}</span>
+                            <span class="cloud-badge cloud-{{ a.cloud_provider.lower() }}">{{ a.cloud_provider }}</span>
+                            <h3 class="alert-heading">{{ a.misconfig_name }}</h3>
+                        </div>
+                        <div class="alert-status-group">
+                            <span class="status-indicator {% if a.status == 'Remediated' %}status-remediated{% else %}status-active{% endif %}" id="status-badge-{{ a.id }}">
+                                {{ a.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="alert-meta-grid">
+                        <div class="meta-item">
+                            <span class="meta-label">Cloud Service</span>
+                            <span class="meta-val">{{ a.service }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Resource Target</span>
+                            <span class="meta-val font-mono">{{ a.resource_name }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Zero-Trust Pillar</span>
+                            <span class="meta-val text-cyan">{{ a.zero_trust_pillar }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Potential Breach Exposure</span>
+                            <span class="meta-val text-danger font-bold">${{ "{:,.0f}".format(a.potential_loss) }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Est. Remediation Cost</span>
+                            <span class="meta-val text-emerald font-mono">${{ "{:,.0f}".format(a.remediation_cost) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="alert-detail-box">
+                        <div class="detail-section">
+                            <strong><i class="fa-solid fa-triangle-exclamation text-warning"></i> Vulnerability Finding:</strong>
+                            <p>{{ a.details }}</p>
+                        </div>
+                        <div class="detail-section remediation-box">
+                            <strong><i class="fa-solid fa-screwdriver-wrench text-cyan"></i> Prescribed Zero-Trust Policy Remediation:</strong>
+                            <p>{{ a.recommendation }}</p>
+                        </div>
+                    </div>
+
+                    <div class="alert-bottom-actions">
+                        <div class="compliance-badge">
+                            <i class="fa-solid fa-certificate"></i> Benchmark: NIST SP 800-207 & CIS Multi-Cloud Baseline
+                        </div>
+                        <div>
+                            {% if a.status == 'Active' %}
+                            <button class="btn btn-sm btn-primary" onclick="remediateIssueLive({{ a.id }}, this)">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Apply Zero-Trust Policy
+                            </button>
+                            {% else %}
+                            <span class="text-success font-bold"><i class="fa-solid fa-circle-check"></i> Policy Enforced & Remediated</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="card empty-card">
+                    <i class="fa-solid fa-circle-check empty-icon text-success"></i>
+                    <h3>No Misconfigurations Matching Filter</h3>
+                    <p>Try resetting the filter criteria or execute a fresh multi-cloud scan.</p>
+                    <a href="/alerts" class="btn btn-primary"><i class="fa-solid fa-rotate"></i> Reset Filters</a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Scan Progress Modal -->
+    <div id="scanModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <i class="fa-solid fa-radar radar-spin text-cyan"></i>
+                <h3 class="modal-title">Executing Multi-Cloud Zero-Trust Policy Scan...</h3>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Evaluating simulated resources across AWS, Azure, and GCP environments against CIS benchmarks and NIST SP 800-207 Zero-Trust rules.</p>
+                <div class="progress-bar-container">
+                    <div id="scanProgressBar" class="progress-bar-fill"></div>
+                </div>
+                <ul id="scanStepsList" class="scan-steps-list">
+                    <li class="active"><i class="fa-solid fa-spinner fa-spin"></i> Connecting to cloud APIs...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="toast"></div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>Cloud Access Misconfiguration Detection via Zero-Trust Architecture Policy Enforcement Modeling</p>
+            <p class="footer-sub">Multi-Cloud Enterprise SaaS Deployment (AWS | Azure | GCP) &bull; Cost-Aware Policy Optimization &bull; Validated on Prometheus/Grafana + ELK</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

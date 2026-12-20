@@ -1,0 +1,296 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 7297 >>
+stream
+0.050 0.090 0.160 rg 0.0 750.0 612.0 42.0 re f
+0.400 0.700 0.900 rg BT /F2 8 Tf 36.0 765.0 Td (ZERO-TRUST CLUSTER AUDIT | MULTI-CLOUD ENTERPRISE SAAS SECURITY) Tj ET
+0.700 0.800 0.850 RG 0.7 w 36.0 35.0 m 576.0 35.0 l S
+0.450 0.500 0.550 rg BT /F1 7 Tf 36.0 24.0 Td (Confidential Security Audit | NIST SP 800-207 Zero-Trust Framework | Cost-Aware Policy Model) Tj ET
+0.300 0.400 0.500 rg BT /F2 7 Tf 545.0 24.0 Td (Page 1) Tj ET
+0.080 0.180 0.360 rg BT /F2 20 Tf 36.0 715.0 Td (EXECUTIVE AUDIT REPORT) Tj ET
+0.200 0.300 0.450 rg BT /F2 11 Tf 36.0 695.0 Td (Cloud Access Misconfiguration Detection via Zero-Trust Policy Enforcement Modeling) Tj ET
+0.350 0.400 0.450 rg BT /F1 10 Tf 36.0 680.0 Td (Applied to Multi-Cloud Enterprise SaaS Deployment \(AWS, Azure, GCP\)) Tj ET
+0.940 0.960 0.980 rg 36.0 605.0 540.0 60.0 re f
+0.200 0.450 0.750 RG 1.5 w 36.0 665.0 m 576.0 665.0 l S
+0.100 0.200 0.300 rg BT /F2 9 Tf 50.0 642.0 Td (Scan ID: #0002) Tj ET
+0.300 0.350 0.400 rg BT /F1 8 Tf 50.0 626.0 Td (Timestamp: 2026-11-15 20:41:50) Tj ET
+0.300 0.350 0.400 rg BT /F1 8 Tf 50.0 612.0 Td (Environment: Multi-Cloud Production \(AWS + Azure + GCP\)) Tj ET
+0.100 0.200 0.300 rg BT /F2 9 Tf 320.0 642.0 Td (Evaluator: Zero-Trust PDP Policy Engine v2.4) Tj ET
+0.300 0.350 0.400 rg BT /F1 8 Tf 320.0 626.0 Td (Compliance Framework: NIST SP 800-207 & CIS Benchmarks) Tj ET
+0.300 0.350 0.400 rg BT /F1 8 Tf 320.0 612.0 Td (Validation: Prometheus/Grafana Telemetry & ELK Stack) Tj ET
+0.930 0.970 0.950 rg 36.0 515.0 125.0 75.0 re f
+0.100 0.650 0.400 RG 2.0 w 36.0 590.0 m 161.0 590.0 l S
+0.200 0.400 0.300 rg BT /F2 8 Tf 45.0 572.0 Td (COMPOSITE TRUST) Tj ET
+0.100 0.600 0.350 rg BT /F2 20 Tf 45.0 542.0 Td (61.1%) Tj ET
+0.400 0.450 0.500 rg BT /F1 7 Tf 45.0 525.0 Td (Continuous Verification) Tj ET
+0.990 0.940 0.940 rg 173.0 515.0 125.0 75.0 re f
+0.850 0.200 0.200 RG 2.0 w 173.0 590.0 m 298.0 590.0 l S
+0.500 0.200 0.200 rg BT /F2 8 Tf 182.0 572.0 Td (RISK INDEX) Tj ET
+0.850 0.200 0.200 rg BT /F2 20 Tf 182.0 542.0 Td (100.0) Tj ET
+0.400 0.450 0.500 rg BT /F1 7 Tf 182.0 525.0 Td (Multi-Cloud Severity) Tj ET
+0.980 0.960 0.910 rg 310.0 515.0 125.0 75.0 re f
+0.900 0.600 0.100 RG 2.0 w 310.0 590.0 m 435.0 590.0 l S
+0.500 0.400 0.100 rg BT /F2 8 Tf 319.0 572.0 Td (MISCONFIGURATIONS) Tj ET
+0.850 0.500 0.100 rg BT /F2 18 Tf 319.0 542.0 Td (15 Findings) Tj ET
+0.400 0.450 0.500 rg BT /F1 7 Tf 319.0 525.0 Td (Crit: 5 | High: 5) Tj ET
+0.930 0.960 0.990 rg 447.0 515.0 129.0 75.0 re f
+0.150 0.450 0.850 RG 2.0 w 447.0 590.0 m 576.0 590.0 l S
+0.150 0.350 0.600 rg BT /F2 8 Tf 455.0 572.0 Td (OPTIMIZATION BENEFIT) Tj ET
+0.100 0.400 0.800 rg BT /F2 17 Tf 455.0 542.0 Td ($607,190) Tj ET
+0.100 0.600 0.300 rg BT /F2 7 Tf 455.0 525.0 Td (ROI: +17549%) Tj ET
+0.100 0.200 0.350 rg BT /F2 11 Tf 36.0 485.0 Td (1. ZERO-TRUST ARCHITECTURE \(NIST SP 800-207\) ENFORCEMENT SUMMARY) Tj ET
+0.700 0.750 0.800 RG 0.8 w 36.0 477.0 m 576.0 477.0 l S
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 460.0 Td (This security audit evaluates an enterprise multi-cloud SaaS infrastructure comprising AWS, Microsoft Azure,) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 448.0 Td (and Google Cloud Platform \(GCP\). In traditional perimeter-based security, internal networks are implicitly trusted,) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 436.0 Td (allowing misconfigured cloud resources \(such as public S3 buckets, open security groups, and wildcard IAM roles\)) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 424.0 Td (to expose critical tenant databases and microservice identities.) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 406.0 Td (Under our Zero-Trust Architecture Policy Enforcement Modeling, access is never implicitly granted regardless of source IP.) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 394.0 Td (Continuous evaluation evaluates four orthogonal verification pillars: \(1\) Cryptographic Identity Verification,) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 382.0 Td (\(2\) Endpoint Device Integrity & Compliance, \(3\) Role-Based Least-Privilege Bounds, and \(4\) Contextual Threat Posture.) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 370.0 Td (Simultaneously, our Cost-Aware Adaptive Policy Optimization Layer evaluates remediation investments against expected) Tj ET
+0.250 0.280 0.320 rg BT /F1 8.5 Tf 36.0 358.0 Td (breach probabilities, delivering measurable financial protection validated against real-world SIEM telemetry.) Tj ET
+0.100 0.200 0.350 rg BT /F2 11 Tf 36.0 310.0 Td (2. ACTIVE POLICY DECISION POINT \(PDP\) ENFORCEMENT SAMPLE) Tj ET
+0.700 0.750 0.800 RG 0.8 w 36.0 302.0 m 576.0 302.0 l S
+0.880 0.920 0.960 rg 36.0 280.0 540.0 18.0 re f
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 42.0 285.0 Td (User Identity / Service) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 175.0 285.0 Td (Cloud Provider) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 245.0 285.0 Td (Device Health) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 325.0 285.0 Td (Trust Score) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 395.0 285.0 Td (PDP Decision) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 475.0 285.0 Td (Enforcement Action) Tj ET
+0.980 0.980 0.990 rg 36.0 256.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 261.0 Td (admin.sarah@enterprisesaas) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 175.0 261.0 Td (AWS) Tj ET
+0.100 0.500 0.200 rg BT /F1 7 Tf 245.0 261.0 Td (Compliant) Tj ET
+0.150 0.200 0.300 rg BT /F2 7 Tf 325.0 261.0 Td (96.7%) Tj ET
+0.100 0.700 0.400 rg 395.0 258.0 65.0 13.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 400.0 262.0 Td (ALLOW) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 475.0 261.0 Td (Grant Lease) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 255.0 m 576.0 255.0 l S
+0.980 0.980 0.990 rg 36.0 234.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 239.0 Td (contractor.alex@thirdparty) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 175.0 239.0 Td (Azure) Tj ET
+0.800 0.200 0.200 rg BT /F1 7 Tf 245.0 239.0 Td (Unmanaged) Tj ET
+0.150 0.200 0.300 rg BT /F2 7 Tf 325.0 239.0 Td (13.0%) Tj ET
+0.850 0.150 0.150 rg 395.0 236.0 65.0 13.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 400.0 240.0 Td (DENY) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 475.0 239.0 Td (Deny & Alarm) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 233.0 m 576.0 233.0 l S
+0.980 0.980 0.990 rg 36.0 212.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 217.0 Td (intern.kevin@enterprisesaa) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 175.0 217.0 Td (GCP) Tj ET
+0.100 0.500 0.200 rg BT /F1 7 Tf 245.0 217.0 Td (Compliant) Tj ET
+0.150 0.200 0.300 rg BT /F2 7 Tf 325.0 217.0 Td (76.7%) Tj ET
+0.850 0.150 0.150 rg 395.0 214.0 65.0 13.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 400.0 218.0 Td (DENY) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 475.0 217.0 Td (Deny & Alarm) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 211.0 m 576.0 211.0 l S
+0.980 0.980 0.990 rg 36.0 190.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 195.0 Td (billing-daemon@internal-se) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 175.0 195.0 Td (Azure) Tj ET
+0.100 0.500 0.200 rg BT /F1 7 Tf 245.0 195.0 Td (Compliant) Tj ET
+0.150 0.200 0.300 rg BT /F2 7 Tf 325.0 195.0 Td (96.7%) Tj ET
+0.100 0.700 0.400 rg 395.0 192.0 65.0 13.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 400.0 196.0 Td (ALLOW) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 475.0 195.0 Td (Grant Lease) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 189.0 m 576.0 189.0 l S
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 5919 >>
+stream
+0.050 0.090 0.160 rg 0.0 750.0 612.0 42.0 re f
+0.400 0.700 0.900 rg BT /F2 8 Tf 36.0 765.0 Td (ZERO-TRUST CLUSTER AUDIT | MULTI-CLOUD ENTERPRISE SAAS SECURITY) Tj ET
+0.700 0.800 0.850 RG 0.7 w 36.0 35.0 m 576.0 35.0 l S
+0.450 0.500 0.550 rg BT /F1 7 Tf 36.0 24.0 Td (Confidential Security Audit | NIST SP 800-207 Zero-Trust Framework | Cost-Aware Policy Model) Tj ET
+0.300 0.400 0.500 rg BT /F2 7 Tf 545.0 24.0 Td (Page 2) Tj ET
+0.080 0.180 0.360 rg BT /F2 14 Tf 36.0 715.0 Td (3. DETECTED CLOUD MISCONFIGURATIONS & REMEDIATIONS) Tj ET
+0.400 0.450 0.500 rg BT /F1 9 Tf 36.0 698.0 Td (Detailed CIS Benchmark Violations and Least-Privilege Remediation Actions) Tj ET
+0.980 0.980 0.990 rg 36.0 610.0 540.0 75.0 re f
+0.800 0.850 0.900 RG 0.8 w 36.0 685.0 m 576.0 685.0 l S
+0.900 0.200 0.200 rg 45.0 668.0 52.0 14.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 50.0 672.0 Td (Critical) Tj ET
+0.100 0.150 0.250 rg BT /F2 9 Tf 105.0 671.0 Td ([AWS] S3 Public Read/Write Exposure on Sensitive Data) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 652.0 Td (Service: Amazon S3 | Resource: saas-prod-customer-backups-bucket) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 640.0 Td (Pillar: Data & Access Boundary | Benchmark: CIS AWS Benchmark 2.1.5 / NIST SP 800-207) Tj ET
+0.100 0.400 0.250 rg BT /F2 7.5 Tf 45.0 626.0 Td (Remediation: Enable AWS S3 Block Public Access immediately and attach strict tenant-isolated ...) Tj ET
+0.400 0.400 0.400 rg BT /F1 7.5 Tf 460.0 652.0 Td (Fix Cost: $450) Tj ET
+0.800 0.200 0.200 rg BT /F2 7.5 Tf 460.0 640.0 Td (Exposure: $85,000) Tj ET
+0.980 0.980 0.990 rg 36.0 528.0 540.0 75.0 re f
+0.800 0.850 0.900 RG 0.8 w 36.0 603.0 m 576.0 603.0 l S
+0.950 0.500 0.100 rg 45.0 586.0 52.0 14.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 50.0 590.0 Td (High) Tj ET
+0.100 0.150 0.250 rg BT /F2 9 Tf 105.0 589.0 Td ([AWS] IAM Wildcard Administrator Privileges \(*:*\)) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 570.0 Td (Service: AWS IAM | Resource: SaaSBackendMicroserviceRole) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 558.0 Td (Pillar: Identity & Least Privilege | Benchmark: NIST SP 800-207 Zero-Trust Least Privilege) Tj ET
+0.100 0.400 0.250 rg BT /F2 7.5 Tf 45.0 544.0 Td (Remediation: Enforce Least Privilege IAM policy scoped to specific SaaS microservice ARN acti...) Tj ET
+0.400 0.400 0.400 rg BT /F1 7.5 Tf 460.0 570.0 Td (Fix Cost: $300) Tj ET
+0.800 0.200 0.200 rg BT /F2 7.5 Tf 460.0 558.0 Td (Exposure: $50,000) Tj ET
+0.980 0.980 0.990 rg 36.0 446.0 540.0 75.0 re f
+0.800 0.850 0.900 RG 0.8 w 36.0 521.0 m 576.0 521.0 l S
+0.950 0.500 0.100 rg 45.0 504.0 52.0 14.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 50.0 508.0 Td (High) Tj ET
+0.100 0.150 0.250 rg BT /F2 9 Tf 105.0 507.0 Td ([AWS] Unrestricted Inbound SSH Access \(0.0.0.0/0\)) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 488.0 Td (Service: Amazon EC2 | Resource: sg-saas-api-bastion-ssh) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 476.0 Td (Pillar: Network Posture & Microsegmentation | Benchmark: CIS AWS Benchmark 5.2) Tj ET
+0.100 0.400 0.250 rg BT /F2 7.5 Tf 45.0 462.0 Td (Remediation: Restrict SSH ingress to secure VPN gateway or replace with AWS Systems Manager S...) Tj ET
+0.400 0.400 0.400 rg BT /F1 7.5 Tf 460.0 488.0 Td (Fix Cost: $250) Tj ET
+0.800 0.200 0.200 rg BT /F2 7.5 Tf 460.0 476.0 Td (Exposure: $40,000) Tj ET
+0.980 0.980 0.990 rg 36.0 364.0 540.0 75.0 re f
+0.800 0.850 0.900 RG 0.8 w 36.0 439.0 m 576.0 439.0 l S
+0.900 0.750 0.100 rg 45.0 422.0 52.0 14.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 50.0 426.0 Td (Medium) Tj ET
+0.100 0.150 0.250 rg BT /F2 9 Tf 105.0 425.0 Td ([AWS] CloudTrail Audit Logging Disabled in Active Region) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 406.0 Td (Service: AWS CloudTrail | Resource: saas-multi-region-trail-eu) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 394.0 Td (Pillar: Continuous Visibility & Telemetry | Benchmark: CIS AWS Benchmark 3.1) Tj ET
+0.100 0.400 0.250 rg BT /F2 7.5 Tf 45.0 380.0 Td (Remediation: Enable multi-region CloudTrail logging and forward audit logs to central S3 buck...) Tj ET
+0.400 0.400 0.400 rg BT /F1 7.5 Tf 460.0 406.0 Td (Fix Cost: $150) Tj ET
+0.800 0.200 0.200 rg BT /F2 7.5 Tf 460.0 394.0 Td (Exposure: $20,000) Tj ET
+0.980 0.980 0.990 rg 36.0 282.0 540.0 75.0 re f
+0.800 0.850 0.900 RG 0.8 w 36.0 357.0 m 576.0 357.0 l S
+0.200 0.600 0.850 rg 45.0 340.0 52.0 14.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 50.0 344.0 Td (Low) Tj ET
+0.100 0.150 0.250 rg BT /F2 9 Tf 105.0 343.0 Td ([AWS] Unencrypted Storage Volume at Rest) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 324.0 Td (Service: Amazon EBS | Resource: vol-0e481b9487c9f-billing-cache) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 312.0 Td (Pillar: Data Encryption | Benchmark: CIS AWS Benchmark 2.2.1) Tj ET
+0.100 0.400 0.250 rg BT /F2 7.5 Tf 45.0 298.0 Td (Remediation: Take snapshot, copy with KMS CMK encryption enabled, and remount to instance....) Tj ET
+0.400 0.400 0.400 rg BT /F1 7.5 Tf 460.0 324.0 Td (Fix Cost: $100) Tj ET
+0.800 0.200 0.200 rg BT /F2 7.5 Tf 460.0 312.0 Td (Exposure: $8,000) Tj ET
+0.980 0.980 0.990 rg 36.0 200.0 540.0 75.0 re f
+0.800 0.850 0.900 RG 0.8 w 36.0 275.0 m 576.0 275.0 l S
+0.950 0.500 0.100 rg 45.0 258.0 52.0 14.0 re f
+1.000 1.000 1.000 rg BT /F2 7 Tf 50.0 262.0 Td (High) Tj ET
+0.100 0.150 0.250 rg BT /F2 9 Tf 105.0 261.0 Td ([Azure] Azure Blob Public Anonymous Access Enabled) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 242.0 Td (Service: Azure Blob Storage | Resource: saasdatastore/tenant-telemetry-logs) Tj ET
+0.350 0.400 0.450 rg BT /F1 7.5 Tf 45.0 230.0 Td (Pillar: Data & Access Boundary | Benchmark: CIS Azure Benchmark 3.1) Tj ET
+0.100 0.400 0.250 rg BT /F2 7.5 Tf 45.0 216.0 Td (Remediation: Disable 'allowBlobPublicAccess' and utilize Azure Private Endpoints with SAS tok...) Tj ET
+0.400 0.400 0.400 rg BT /F1 7.5 Tf 460.0 242.0 Td (Fix Cost: $200) Tj ET
+0.800 0.200 0.200 rg BT /F2 7.5 Tf 460.0 230.0 Td (Exposure: $45,000) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 6541 >>
+stream
+0.050 0.090 0.160 rg 0.0 750.0 612.0 42.0 re f
+0.400 0.700 0.900 rg BT /F2 8 Tf 36.0 765.0 Td (ZERO-TRUST CLUSTER AUDIT | MULTI-CLOUD ENTERPRISE SAAS SECURITY) Tj ET
+0.700 0.800 0.850 RG 0.7 w 36.0 35.0 m 576.0 35.0 l S
+0.450 0.500 0.550 rg BT /F1 7 Tf 36.0 24.0 Td (Confidential Security Audit | NIST SP 800-207 Zero-Trust Framework | Cost-Aware Policy Model) Tj ET
+0.300 0.400 0.500 rg BT /F2 7 Tf 545.0 24.0 Td (Page 3) Tj ET
+0.080 0.180 0.360 rg BT /F2 14 Tf 36.0 715.0 Td (4. COST-AWARE ADAPTIVE POLICY OPTIMIZATION) Tj ET
+0.400 0.450 0.500 rg BT /F1 9 Tf 36.0 698.0 Td (Extended Methodology: Algorithmic Balance of Financial Cost vs Risk Mitigation) Tj ET
+0.940 0.970 0.990 rg 36.0 620.0 540.0 65.0 re f
+0.200 0.500 0.800 RG 1.5 w 36.0 685.0 m 576.0 685.0 l S
+0.100 0.300 0.600 rg BT /F2 8 Tf 45.0 668.0 Td (MATHEMATICAL MODEL: EXPECTED BREACH LOSS & NET FINANCIAL BENEFIT) Tj ET
+0.200 0.250 0.300 rg BT /F1 7.5 Tf 45.0 652.0 Td (Expected Breach Loss \(EBL\) = Potential Breach Exposure \($\) x Exploit Probability \(P\)) Tj ET
+0.100 0.400 0.300 rg BT /F2 7.5 Tf 45.0 638.0 Td (Net Cost Benefit = EBL - Remediation Cost \(RC\)  |  Optimization ROI \(%\) = \(\(EBL - RC\) / RC\) x 100) Tj ET
+0.300 0.350 0.400 rg BT /F1 7.5 Tf 45.0 625.0 Td (Total Breach Risk Evaluated: $842,000.00  |  Remediation Investment: $3,460.00) Tj ET
+0.880 0.920 0.960 rg 36.0 590.0 540.0 18.0 re f
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 42.0 595.0 Td (Resource / Finding) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 180.0 595.0 Td (Potential Loss) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 255.0 595.0 Td (EBL \(Loss x P\)) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 340.0 595.0 Td (Fix Cost) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 410.0 595.0 Td (Net Savings) Tj ET
+0.150 0.200 0.300 rg BT /F2 7.5 Tf 485.0 595.0 Td (Adaptive Action) Tj ET
+0.980 0.980 0.990 rg 36.0 566.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 571.0 Td (S3 Public Read/Write Exp) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 180.0 571.0 Td ($85,000) Tj ET
+0.750 0.200 0.200 rg BT /F2 7 Tf 255.0 571.0 Td ($72,250) Tj ET
+0.400 0.400 0.400 rg BT /F1 7 Tf 340.0 571.0 Td ($450) Tj ET
+0.100 0.550 0.300 rg BT /F2 7 Tf 410.0 571.0 Td (+$71,800) Tj ET
+0.150 0.350 0.600 rg BT /F2 6.5 Tf 485.0 571.0 Td (IMMEDIATE AUTO ) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 565.0 m 576.0 565.0 l S
+0.980 0.980 0.990 rg 36.0 545.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 550.0 Td (IAM Wildcard Administrat) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 180.0 550.0 Td ($50,000) Tj ET
+0.750 0.200 0.200 rg BT /F2 7 Tf 255.0 550.0 Td ($30,000) Tj ET
+0.400 0.400 0.400 rg BT /F1 7 Tf 340.0 550.0 Td ($300) Tj ET
+0.100 0.550 0.300 rg BT /F2 7 Tf 410.0 550.0 Td (+$29,700) Tj ET
+0.150 0.350 0.600 rg BT /F2 6.5 Tf 485.0 550.0 Td (STEP UP ADAPTIV) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 544.0 m 576.0 544.0 l S
+0.980 0.980 0.990 rg 36.0 524.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 529.0 Td (Unrestricted Inbound SSH) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 180.0 529.0 Td ($40,000) Tj ET
+0.750 0.200 0.200 rg BT /F2 7 Tf 255.0 529.0 Td ($24,000) Tj ET
+0.400 0.400 0.400 rg BT /F1 7 Tf 340.0 529.0 Td ($250) Tj ET
+0.100 0.550 0.300 rg BT /F2 7 Tf 410.0 529.0 Td (+$23,750) Tj ET
+0.150 0.350 0.600 rg BT /F2 6.5 Tf 485.0 529.0 Td (STEP UP ADAPTIV) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 523.0 m 576.0 523.0 l S
+0.980 0.980 0.990 rg 36.0 503.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 508.0 Td (CloudTrail Audit Logging) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 180.0 508.0 Td ($20,000) Tj ET
+0.750 0.200 0.200 rg BT /F2 7 Tf 255.0 508.0 Td ($7,000) Tj ET
+0.400 0.400 0.400 rg BT /F1 7 Tf 340.0 508.0 Td ($150) Tj ET
+0.100 0.550 0.300 rg BT /F2 7 Tf 410.0 508.0 Td (+$6,850) Tj ET
+0.150 0.350 0.600 rg BT /F2 6.5 Tf 485.0 508.0 Td (CONDITIONAL MIC) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 502.0 m 576.0 502.0 l S
+0.980 0.980 0.990 rg 36.0 482.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 487.0 Td (Unencrypted Storage Volu) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 180.0 487.0 Td ($8,000) Tj ET
+0.750 0.200 0.200 rg BT /F2 7 Tf 255.0 487.0 Td ($1,200) Tj ET
+0.400 0.400 0.400 rg BT /F1 7 Tf 340.0 487.0 Td ($100) Tj ET
+0.100 0.550 0.300 rg BT /F2 7 Tf 410.0 487.0 Td (+$1,100) Tj ET
+0.150 0.350 0.600 rg BT /F2 6.5 Tf 485.0 487.0 Td (SCHEDULED PATCH) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 481.0 m 576.0 481.0 l S
+0.980 0.980 0.990 rg 36.0 461.0 540.0 18.0 re f
+0.200 0.200 0.200 rg BT /F1 7 Tf 42.0 466.0 Td (Azure Blob Public Anonym) Tj ET
+0.300 0.300 0.300 rg BT /F1 7 Tf 180.0 466.0 Td ($45,000) Tj ET
+0.750 0.200 0.200 rg BT /F2 7 Tf 255.0 466.0 Td ($27,000) Tj ET
+0.400 0.400 0.400 rg BT /F1 7 Tf 340.0 466.0 Td ($200) Tj ET
+0.100 0.550 0.300 rg BT /F2 7 Tf 410.0 466.0 Td (+$26,800) Tj ET
+0.150 0.350 0.600 rg BT /F2 6.5 Tf 485.0 466.0 Td (STEP UP ADAPTIV) Tj ET
+0.880 0.900 0.920 RG 0.4 w 36.0 460.0 m 576.0 460.0 l S
+0.100 0.200 0.350 rg BT /F2 11 Tf 36.0 400.0 Td (5. REAL-TIME TEST SYSTEM VALIDATION \(PROMETHEUS/GRAFANA + ELK\)) Tj ET
+0.700 0.750 0.800 RG 0.8 w 36.0 392.0 m 576.0 392.0 l S
+0.200 0.250 0.300 rg BT /F1 8 Tf 42.0 375.0 Td (- Prometheus Exporter: Exposes metrics at `/metrics` conforming to OpenMetrics standards.) Tj ET
+0.200 0.250 0.300 rg BT /F1 8 Tf 42.0 361.0 Td (- Grafana Dashboard Panels: Visualizes real-time Trust Score gauges, CIS benchmark alerts, and ROI rates.) Tj ET
+0.200 0.250 0.300 rg BT /F1 8 Tf 42.0 347.0 Td (- Elasticsearch / Logstash / Kibana \(ELK\): Formats incident events in Elastic Common Schema \(ECS\) at `/api/elk-logs`.) Tj ET
+0.200 0.250 0.300 rg BT /F1 8 Tf 42.0 333.0 Td (- Continuous Verification: Evaluates dynamic context, location anomalies, and device trust posture per session.) Tj ET
+0.200 0.250 0.300 rg BT /F1 8 Tf 42.0 319.0 Td (- Automated Policy Feedback Loop: Adjusts enforcement mode dynamically based on computed breach probability.) Tj ET
+0.960 0.970 0.980 rg 36.0 120.0 540.0 80.0 re f
+0.200 0.450 0.750 RG 1.0 w 36.0 120.0 m 576.0 120.0 l S
+0.100 0.200 0.350 rg BT /F2 8.5 Tf 45.0 185.0 Td (PROJECT AUDIT APPROVAL & ACADEMIC VIVA ATTESTATION) Tj ET
+0.250 0.300 0.350 rg BT /F1 7.5 Tf 45.0 170.0 Td (Project Title: Cloud Access Misconfiguration Detection via Zero-Trust Policy Enforcement Modeling) Tj ET
+0.250 0.300 0.350 rg BT /F1 7.5 Tf 45.0 158.0 Td (Applied to Multi-Cloud Enterprise SaaS Deployment \(Enhanced via Cost-Aware Optimization\)) Tj ET
+0.200 0.250 0.300 rg BT /F2 8 Tf 45.0 136.0 Td (Principal Evaluator / External Examiner: ___________________________   Date: ____________________) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000203 00000 n 
+0000000278 00000 n 
+0000000414 00000 n 
+0000007763 00000 n 
+0000007899 00000 n 
+0000013870 00000 n 
+0000014007 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+20601
+%%EOF

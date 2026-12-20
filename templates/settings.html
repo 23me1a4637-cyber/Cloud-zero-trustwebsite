@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Settings | Cloud Zero-Trust</title>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        .settings-layout {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+        }
+        .settings-sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1rem;
+        }
+        .settings-main {
+            flex: 1;
+            padding: 2.5rem 3rem;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="settings-layout">
+    <!-- Sidebar matching Image 1 -->
+    <aside class="settings-sidebar">
+        <div class="brand-logo" style="margin-bottom: 2rem; padding-left: 0.5rem;">
+            <i class="fa-solid fa-shield-halved logo-icon"></i>
+            <div class="brand-text">
+                <span class="brand-title">CLOUD<span class="text-cyan">ZTA</span></span>
+                <span class="brand-sub">Policy Enforcement</span>
+            </div>
+        </div>
+
+        <ul class="setup-nav">
+            <li><a href="/dashboard" class="setup-nav-item"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="/setup" class="setup-nav-item"><i class="fa-solid fa-user-gear"></i> Security Profile</a></li>
+            <li><a href="/alerts" class="setup-nav-item"><i class="fa-solid fa-sliders"></i> Policy Controls</a></li>
+            <li><a href="/reports" class="setup-nav-item"><i class="fa-solid fa-chart-line"></i> Analytics & SIEM</a></li>
+            <li><a href="/settings" class="setup-nav-item active"><i class="fa-solid fa-gear"></i> Settings</a></li>
+            <li><a href="/logout" class="setup-nav-item logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+
+        <div class="setup-profile-pill">
+            <div class="avatar-circle">{{ current_user[0]|upper }}</div>
+            <div class="profile-info">
+                <span class="profile-name">{{ current_user }}</span>
+                <span class="profile-role">{{ current_role }}</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="settings-main">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+            <div>
+                <h1 class="page-title">Enterprise Security &amp; Telemetry Settings</h1>
+                <p class="page-subtitle">Configure policy enforcement thresholds, appearance, session parameters, and telemetry intervals.</p>
+            </div>
+            <button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()">
+                <i class="fa-solid fa-sun"></i>
+                <span class="theme-toggle-label">Light</span>
+            </button>
+        </div>
+
+        <div class="card form-section-card" style="margin-bottom: 1.5rem;">
+            <div class="section-badge-header">
+                <i class="fa-solid fa-circle-half-stroke"></i>
+                <div>
+                    <h3>Appearance &amp; Theme</h3>
+                    <p>Switch instantly between Light and Dark mode across the entire platform</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary" onclick="applyCloudZtaTheme('light')">
+                    <i class="fa-solid fa-sun text-warning"></i> Light Mode
+                </button>
+                <button type="button" class="btn btn-primary" onclick="applyCloudZtaTheme('dark')">
+                    <i class="fa-solid fa-moon"></i> Dark Mode
+                </button>
+            </div>
+        </div>
+
+        <div class="card form-section-card" style="margin-bottom: 1.5rem;">
+            <div class="section-badge-header">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <div>
+                    <h3>Active Session Parameters</h3>
+                    <p>Current logged-in identity and session duration tracking</p>
+                </div>
+            </div>
+            <div class="cards-grid grid-3">
+                <div class="opt-stat-card">
+                    <span class="opt-stat-label">Authenticated User</span>
+                    <strong class="text-cyan font-mono" style="font-size: 1.1rem; margin-top: 0.25rem;">{{ current_user }}</strong>
+                </div>
+                <div class="opt-stat-card">
+                    <span class="opt-stat-label">Sign-in Time</span>
+                    <strong class="text-emerald font-mono" style="font-size: 1.1rem; margin-top: 0.25rem;">{{ login_time }}</strong>
+                </div>
+                <div class="opt-stat-card">
+                    <span class="opt-stat-label">Active Session Time</span>
+                    <strong class="text-warning font-mono" id="settingsSessionTimer" style="font-size: 1.1rem; margin-top: 0.25rem;">00:00:00</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card form-section-card">
+            <div class="section-badge-header">
+                <i class="fa-solid fa-sliders"></i>
+                <div>
+                    <h3>Zero-Trust Thresholds</h3>
+                    <p>Continuous Policy Decision Point sensitivity matrix</p>
+                </div>
+            </div>
+            <div class="setup-grid-2">
+                <div class="form-field-group">
+                    <label class="field-label">Enforcement Baseline</label>
+                    <select class="field-input">
+                        <option value="strict" selected>Strict NIST SP 800-207 (Block on Unmanaged BYOD)</option>
+                        <option value="adaptive">Adaptive Step-Up MFA Challenge</option>
+                        <option value="audit">Audit Only (Prometheus & ELK Alerting)</option>
+                    </select>
+                </div>
+                <div class="form-field-group">
+                    <label class="field-label">Prometheus Metric Exporter Port</label>
+                    <input type="text" class="field-input font-mono" value="5000 (/metrics)" readonly>
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem;">
+                <button type="button" class="btn btn-primary" onclick="alert('Settings saved successfully!')">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Configuration
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Live session timer in settings
+        const sessionStart = {{ session_start_epoch }};
+        function updateTimer() {
+            const now = Math.floor(Date.now() / 1000);
+            const elapsed = Math.max(0, now - sessionStart);
+            const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+            const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+            const s = String(elapsed % 60).padStart(2, '0');
+            const el = document.getElementById('settingsSessionTimer');
+            if (el) el.textContent = `${h}:${m}:${s}`;
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+</body>
+</html>

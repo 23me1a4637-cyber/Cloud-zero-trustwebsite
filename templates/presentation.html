@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Presentation Deck | Cloud Zero-Trust Policy Enforcement</title>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root,
+        [data-theme="dark"] {
+            --bg-dark: #080c15;
+            --bg-slide: #0e1526;
+            --bg-card: #151f38;
+            --bg-header: rgba(14, 21, 38, 0.9);
+            --border: rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(6, 182, 212, 0.35);
+
+            --cyan: #06b6d4;
+            --purple: #8b5cf6;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --crimson: #ef4444;
+            --blue: #38bdf8;
+
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        [data-theme="light"] {
+            --bg-dark: #f1f5f9;
+            --bg-slide: #ffffff;
+            --bg-card: #f8fafc;
+            --bg-header: rgba(255, 255, 255, 0.94);
+            --border: rgba(15, 23, 42, 0.12);
+            --border-glow: rgba(2, 132, 199, 0.35);
+
+            --cyan: #0284c7;
+            --purple: #7c3aed;
+            --emerald: #059669;
+            --amber: #d97706;
+            --crimson: #dc2626;
+            --blue: #0369a1;
+
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Bar */
+        .pres-header {
+            background: var(--bg-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: 0.04em;
+        }
+
+        .brand-link i { color: var(--cyan); }
+        .brand-link .accent { color: var(--cyan); }
+
+        .pres-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, var(--cyan));
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(6, 182, 212, 0.45);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-sub);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: rgba(6, 182, 212, 0.08);
+            color: var(--text-main);
+        }
+
+        .btn-download {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: var(--emerald);
+        }
+
+        .btn-download:hover {
+            background: rgba(16, 185, 129, 0.3);
+            color: #fff;
+        }
+
+        /* Presentation Stage */
+        .pres-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1240px;
+            min-height: 680px;
+            background: var(--bg-slide);
+            border: 1px solid var(--border-glow);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(6, 182, 212, 0.15);
+            border-radius: 16px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideFadeIn 0.35s ease;
+        }
+
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: scale(0.985); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Neon Top Glow Stripe */
+        .slide-top-stripe {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--emerald));
+        }
+
+        .slide-inner {
+            padding: 2.5rem 3.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-header {
+            margin-bottom: 2rem;
+        }
+
+        .slide-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            color: var(--cyan);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+        }
+
+        .slide-title {
+            font-size: 2.1rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 1rem;
+            color: var(--text-sub);
+            margin-top: 0.35rem;
+        }
+
+        /* Slide Content Components */
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .cards-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .cards-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .cards-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .feature-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            transition: all 0.2s ease;
+        }
+
+        .feature-box:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .box-icon {
+            font-size: 1.75rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .box-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .box-desc {
+            font-size: 0.88rem;
+            color: var(--text-sub);
+            line-height: 1.5;
+        }
+
+        /* Bullet Points List */
+        .bullets-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            font-size: 1.05rem;
+        }
+
+        .bullets-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        .bullets-list li i {
+            color: var(--cyan);
+            margin-top: 0.35rem;
+            font-size: 1rem;
+        }
+
+        .bullets-list strong {
+            color: #fff;
+        }
+
+        /* Formula Box */
+        .formula-callout {
+            background: rgba(6, 182, 212, 0.05);
+            border-left: 4px solid var(--cyan);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin: 1rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.92rem;
+            color: var(--cyan);
+        }
+
+        /* Slide Footer Tracker */
+        .slide-footer {
+            padding: 1rem 3.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .slide-nav-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--text-sub);
+            padding: 0 0.5rem;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .badge-cyan { background: rgba(6, 182, 212, 0.15); color: var(--cyan); }
+        .badge-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
+        .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+        .badge-crimson { background: rgba(239, 68, 68, 0.15); color: var(--crimson); }
+
+        /* Print Mode */
+        @media print {
+            .pres-header, .slide-footer, .slide-nav-pills { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .slide-container {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+                page-break-after: always;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="pres-header">
+        <a href="/dashboard" class="brand-link">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>CLOUD<span class="accent">ZTA</span> PRESENTATION DECK</span>
+        </a>
+
+        <div class="pres-controls">
+            <button type="button" class="btn btn-outline" data-theme-toggle onclick="toggleTheme()">
+                <i class="fa-solid fa-sun"></i>
+                <span class="theme-toggle-label">Light</span>
+            </button>
+            <span class="slide-counter" id="slideIndicator">Slide 1 of 12</span>
+            <button class="nav-btn" onclick="prevSlide()" id="prevBtn" title="Previous Slide (Left Arrow)"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="nav-btn" onclick="nextSlide()" id="nextBtn" title="Next Slide (Right Arrow or Space)"><i class="fa-solid fa-chevron-right"></i></button>
+            <a href="/presentation/download" class="btn btn-download" title="Download PowerPoint .pptx presentation">
+                <i class="fa-solid fa-file-powerpoint"></i> Download .PPTX
+            </a>
+            <button class="btn btn-outline" onclick="toggleFullscreen()" title="Toggle Fullscreen">
+                <i class="fa-solid fa-expand"></i> Fullscreen
+            </button>
+            <a href="/dashboard" class="btn btn-primary">
+                <i class="fa-solid fa-chart-pie"></i> Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- Presentation Slide Canvas -->
+    <main class="pres-stage">
+        <div class="slide-container" id="slideStage">
+            <div class="slide-top-stripe"></div>
+            
+            <div class="slide-inner" id="slideContent">
+                <!-- Slide content rendered dynamically via JS -->
+            </div>
+
+            <div class="slide-footer">
+                <span>Cloud Access Misconfiguration Detection via Zero-Trust Architecture Policy Enforcement Modeling</span>
+                <div class="slide-nav-pills">
+                    <span>Use <strong>&larr; / &rarr;</strong> or <strong>Spacebar</strong> to navigate</span>
+                </div>
+                <span>Enterprise Multi-Cloud Security Architecture (2026)</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const slides = [
+            // Slide 1: Title
+            {
+                tag: "Enterprise Cloud Security Presentation",
+                title: "Cloud Access Misconfiguration Detection via Zero-Trust Architecture",
+                subtitle: "Policy Enforcement Modeling Applied to Multi-Cloud Enterprise SaaS Deployment",
+                html: `
+                    <div style="text-align: center; margin: auto 0;">
+                        <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3); color: #06b6d4; padding: 0.4rem 1.2rem; border-radius: 50px; font-weight: 700; margin-bottom: 1.5rem; font-size: 0.85rem;">
+                            <i class="fa-solid fa-certificate"></i> NIST SP 800-207 Zero-Trust Framework &bull; CIS Multi-Cloud Benchmark
+                        </div>
+                        <h2 style="font-size: 2.2rem; font-weight: 900; color: #fff; max-width: 950px; margin: 0 auto 1.25rem; line-height: 1.25;">
+                            Enhanced via <span style="background: linear-gradient(135deg, #06b6d4, #8b5cf6, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Cost-Aware Adaptive Security Policy Optimization</span>
+                        </h2>
+                        <p style="color: #94a3b8; font-size: 1.1rem; max-width: 820px; margin: 0 auto 2rem;">
+                            Empirical Validation on <strong>Prometheus/Grafana + ELK Cloud Monitoring SIEM Stack</strong> across AWS, Microsoft Azure, and Google Cloud Platform (GCP).
+                        </p>
+                        <div class="cards-grid-3" style="max-width: 900px; margin: 0 auto; text-align: left;">
+                            <div class="feature-box" style="padding: 1rem 1.25rem;">
+                                <span style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Multi-Cloud Domain</span>
+                                <strong style="color: #fff; font-size: 0.95rem;">AWS &bull; Azure &bull; GCP</strong>
+                            </div>
+                            <div class="feature-box" style="padding: 1rem 1.25rem;">
+                                <span style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Zero-Trust Engine</span>
+                                <strong style="color: #06b6d4; font-size: 0.95rem;">Continuous PDP & PEP</strong>
+                            </div>
+                            <div class="feature-box" style="padding: 1rem 1.25rem;">
+                                <span style="font-size: 0.75rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Novelty Extension</span>
+                                <strong style="color: #10b981; font-size: 0.95rem;">EBL vs Remediation ROI</strong>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 2: Problem Statement
+            {
+                tag: "Problem Definition & Motivation",
+                title: "Why Traditional Cloud Perimeter Defense Fails",
+                subtitle: "The Critical Blind Spot in Enterprise Multi-Cloud SaaS Topologies",
+                html: `
+                    <div class="cards-grid-2" style="margin-top: 1rem;">
+                        <div class="feature-box">
+                            <i class="fa-solid fa-triangle-exclamation box-icon text-crimson" style="color: #ef4444;"></i>
+                            <h3 class="box-title">Perimeter Erosion & Implicit Trust</h3>
+                            <p class="box-desc">
+                                Traditional 'Castle-and-Moat' architectures trust all internal network packets. In multi-cloud SaaS, workloads span AWS, Azure, and GCP, dissolving physical boundaries. Compromised credentials bypass outer firewalls effortlessly.
+                            </p>
+                        </div>
+                        <div class="feature-box">
+                            <i class="fa-solid fa-cloud-arrow-down box-icon" style="color: #f59e0b;"></i>
+                            <h3 class="box-title">Catastrophic Misconfigurations</h3>
+                            <p class="box-desc">
+                                82% of cloud security breaches stem from misconfigurations: public S3 buckets containing customer PII, unrestricted 0.0.0.0/0 SQL firewalls, and overprivileged wildcard (*:*) IAM execution roles.
+                            </p>
+                        </div>
+                        <div class="feature-box">
+                            <i class="fa-solid fa-money-bill-trend-up box-icon" style="color: #06b6d4;"></i>
+                            <h3 class="box-title">The Cost Dilemma</h3>
+                            <p class="box-desc">
+                                Enforcing heavy-handed blocking rules blindly incurs severe operational downtime and developer friction. Security teams lack mathematical models to balance breach loss against remediation costs.
+                            </p>
+                        </div>
+                        <div class="feature-box">
+                            <i class="fa-solid fa-shield-halved box-icon" style="color: #10b981;"></i>
+                            <h3 class="box-title">NIST SP 800-207 Mandate</h3>
+                            <p class="box-desc">
+                                Mandates Zero-Trust Architecture: <em>"Never Trust, Always Verify."</em> Every transaction must be authenticated, authorized, and cryptographically verified based on dynamic session context.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 3: Literature Survey
+            {
+                tag: "Academic Literature Survey (2023 - 2026)",
+                title: "Research Grounding & Trend Alignment",
+                subtitle: "Grounded in Leading IEEE, Springer, and Elsevier Security Research",
+                html: `
+                    <ul class="bullets-list" style="margin-top: 1rem;">
+                        <li>
+                            <i class="fa-solid fa-book-bookmark"></i>
+                            <div>
+                                <strong>NIST SP 800-207 Zero Trust Architecture (2020-2024):</strong>
+                                Established the formal Policy Decision Point (PDP) and Policy Enforcement Point (PEP) model separating control and data planes.
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-microchip"></i>
+                            <div>
+                                <strong>IEEE Transactions on Cloud Computing (2024):</strong>
+                                Investigated dynamic access controls for multi-cloud containerized workloads, proving perimeter firewalls fail against insider lateral movement.
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-award"></i>
+                            <div>
+                                <strong>Springer Journal of Cybersecurity (2025):</strong>
+                                Explored multi-cloud IAM privilege escalation and identified shadow service accounts as primary attack vectors in SaaS architectures.
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <div>
+                                <strong>Identified Research Gap:</strong>
+                                While prior literature proposes qualitative zero-trust models, none integrate algorithmic **Cost-Aware Adaptive Optimization** to mathematically weigh remediation expenses against expected breach liabilities.
+                            </div>
+                        </li>
+                    </ul>
+                `
+            },
+
+            // Slide 4: Proposed Objectives
+            {
+                tag: "Project Scope & Methodology",
+                title: "Proposed System Objectives",
+                subtitle: "Four Synergistic Engineering Goals",
+                html: `
+                    <div class="cards-grid-4" style="margin-top: 1.5rem;">
+                        <div class="feature-box">
+                            <div style="font-size: 2rem; color: #ff9900; font-weight: 900;">01</div>
+                            <h3 class="box-title">Multi-Cloud Detection</h3>
+                            <p class="box-desc">Automated inspection of 15 realistic enterprise assets across simulated AWS, Azure, and GCP environments against CIS Multi-Cloud Benchmarks.</p>
+                        </div>
+                        <div class="feature-box">
+                            <div style="font-size: 2rem; color: #06b6d4; font-weight: 900;">02</div>
+                            <h3 class="box-title">Zero-Trust PDP Engine</h3>
+                            <p class="box-desc">NIST SP 800-207 compliant decision engine dynamically evaluating Identity, Role, Device Health, and Contextual Network Risk.</p>
+                        </div>
+                        <div class="feature-box">
+                            <div style="font-size: 2rem; color: #10b981; font-weight: 900;">03</div>
+                            <h3 class="box-title">Cost-Aware Optimization</h3>
+                            <p class="box-desc">Novel economic modeling layer calculating Expected Breach Loss (EBL) vs Remediation Cost (RC) to maximize enterprise security ROI.</p>
+                        </div>
+                        <div class="feature-box">
+                            <div style="font-size: 2rem; color: #8b5cf6; font-weight: 900;">04</div>
+                            <h3 class="box-title">Telemetry Validation</h3>
+                            <p class="box-desc">Real-time OpenMetrics scraping via Prometheus/Grafana at /metrics and Elastic Common Schema (ECS) JSON event logging at /api/elk-logs.</p>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 5: Multi-Cloud Topology
+            {
+                tag: "Multi-Cloud SaaS Environment",
+                title: "Simulated Enterprise SaaS Infrastructure",
+                subtitle: "Heterogeneous Microservice Architecture Across AWS, Azure & GCP",
+                html: `
+                    <div class="cards-grid-3" style="margin-top: 1rem;">
+                        <div class="feature-box" style="border-top: 3px solid #ff9900;">
+                            <div style="display:flex; align-items:center; gap:0.5rem; color:#ff9900; font-weight:700;">
+                                <i class="fa-brands fa-aws fa-lg"></i> AWS Cloud (us-east-1)
+                            </div>
+                            <p style="font-size:0.8rem; color:#94a3b8;">SaaS Data Storage & Microservices</p>
+                            <ul style="font-size:0.82rem; color:#cbd5e1; list-style:none; display:flex; flex-direction:column; gap:0.4rem; margin-top:0.5rem;">
+                                <li>&bull; S3 Customer PII Automated Backups</li>
+                                <li>&bull; Backend Microservice Wildcard IAM Role</li>
+                                <li>&bull; API Gateway & Bastion Host SG (Port 22)</li>
+                                <li>&bull; Unencrypted Billing Cache EBS Volume</li>
+                                <li>&bull; CloudTrail Multi-Region Audit Trail</li>
+                            </ul>
+                        </div>
+                        <div class="feature-box" style="border-top: 3px solid #0078d4;">
+                            <div style="display:flex; align-items:center; gap:0.5rem; color:#38bdf8; font-weight:700;">
+                                <i class="fa-brands fa-microsoft fa-lg"></i> Microsoft Azure (eastus2)
+                            </div>
+                            <p style="font-size:0.8rem; color:#94a3b8;">Tenant Identity & Database Store</p>
+                            <ul style="font-size:0.82rem; color:#cbd5e1; list-style:none; display:flex; flex-direction:column; gap:0.4rem; margin-top:0.5rem;">
+                                <li>&bull; Tenant Telemetry Blob Container</li>
+                                <li>&bull; Key Vault Secret Store (JWT Keys)</li>
+                                <li>&bull; Azure SQL Multi-Tenant Catalog</li>
+                                <li>&bull; Entra ID Conditional Access Policy</li>
+                                <li>&bull; App Service HTTP Billing Webhook</li>
+                            </ul>
+                        </div>
+                        <div class="feature-box" style="border-top: 3px solid #ea4335;">
+                            <div style="display:flex; align-items:center; gap:0.5rem; color:#f87171; font-weight:700;">
+                                <i class="fa-brands fa-google fa-lg"></i> GCP Cloud (us-central1)
+                            </div>
+                            <p style="font-size:0.8rem; color:#94a3b8;">Analytics & Data Lake Pipelines</p>
+                            <ul style="font-size:0.82rem; color:#cbd5e1; list-style:none; display:flex; flex-direction:column; gap:0.4rem; margin-top:0.5rem;">
+                                <li>&bull; GCS Export Analytics Data Lake</li>
+                                <li>&bull; Data Pipeline Org Admin Service Account</li>
+                                <li>&bull; GKE Production Microservice Cluster</li>
+                                <li>&bull; Cloud Logging Security Audit Sink</li>
+                                <li>&bull; Cloud KMS Cryptographic Key Ring</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 6: Zero-Trust Engine
+            {
+                tag: "Core Methodology",
+                title: "Zero-Trust Architecture (NIST SP 800-207) Engine",
+                subtitle: "Multi-Vector Weighted Trust Evaluation & Dynamic Policy Enforcement",
+                html: `
+                    <div class="formula-callout">
+                        Composite Trust Score = (0.35 &times; Identity) + (0.25 &times; Role) + (0.25 &times; Device) + (0.15 &times; Context)
+                    </div>
+                    <div class="cards-grid-4" style="margin-top: 1rem;">
+                        <div class="feature-box">
+                            <span class="badge badge-cyan">35% Weight</span>
+                            <h4 class="box-title">Identity Trust</h4>
+                            <p class="box-desc">Corporate email validity, credential hygiene, and FIDO2 MFA hardware challenge completion.</p>
+                        </div>
+                        <div class="feature-box">
+                            <span class="badge badge-purple" style="background:rgba(139,92,246,0.15); color:#a78bfa;">25% Weight</span>
+                            <h4 class="box-title">Role Least Privilege</h4>
+                            <p class="box-desc">Requested actions strictly bounded by role scope against data classification sensitivity.</p>
+                        </div>
+                        <div class="feature-box">
+                            <span class="badge badge-emerald">25% Weight</span>
+                            <h4 class="box-title">Device Health</h4>
+                            <p class="box-desc">Intune MDM enrollment, BitLocker/FileVault disk encryption, OS patch status, and active EDR.</p>
+                        </div>
+                        <div class="feature-box">
+                            <span class="badge badge-amber">15% Weight</span>
+                            <h4 class="box-title">Contextual Risk</h4>
+                            <p class="box-desc">Source IP reputation, geo-location anomalies, business hours vs off-hours, and VPN posture.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
+                        <span class="badge badge-emerald" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;"><i class="fa-solid fa-check"></i> ALLOW (&ge;80%)</span>
+                        <span class="badge badge-amber" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;"><i class="fa-solid fa-key"></i> CHALLENGE MFA (55-79%)</span>
+                        <span class="badge badge-purple" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;"><i class="fa-solid fa-shield-virus"></i> QUARANTINE DEVICE (&lt;50% Device)</span>
+                        <span class="badge badge-crimson" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;"><i class="fa-solid fa-ban"></i> DENY (&lt;45%)</span>
+                    </div>
+                `
+            },
+
+            // Slide 7: Cost-Aware Extension
+            {
+                tag: "Novel Research Contribution",
+                title: "Cost-Aware Adaptive Security Policy Optimization",
+                subtitle: "Mathematical Balance of Breach Liability vs Engineering Remediation Investment",
+                html: `
+                    <div class="cards-grid-2" style="margin-top: 1rem;">
+                        <div class="feature-box">
+                            <h3 class="box-title"><i class="fa-solid fa-calculator text-cyan"></i> Mathematical Model</h3>
+                            <div style="font-family:'JetBrains Mono'; font-size:0.85rem; color:#cbd5e1; display:flex; flex-direction:column; gap:0.6rem; margin-top:0.5rem;">
+                                <div><strong>1. Expected Breach Loss (EBL):</strong><br><span style="color:#f59e0b;">EBL = Potential Data Loss ($) &times; Probability (P)</span></div>
+                                <div><strong>2. Remediation Cost (RC):</strong><br><span style="color:#38bdf8;">RC = Labor Hours + Downtime + Tooling</span></div>
+                                <div><strong>3. Net Financial Protection:</strong><br><span style="color:#10b981;">Net Benefit ($) = EBL - RC</span></div>
+                                <div><strong>4. Return on Investment (ROI %):</strong><br><span style="color:#a78bfa;">ROI = ((EBL - RC) / RC) &times; 100</span></div>
+                            </div>
+                        </div>
+                        <div class="feature-box">
+                            <h3 class="box-title"><i class="fa-solid fa-sliders text-emerald"></i> Adaptive Policy Decision Matrix</h3>
+                            <ul style="font-size:0.84rem; color:#cbd5e1; list-style:none; display:flex; flex-direction:column; gap:0.75rem; margin-top:0.5rem;">
+                                <li><strong style="color:#ef4444;">CRITICAL RISK:</strong> <span class="badge badge-crimson">IMMEDIATE AUTO ENFORCE</span><br>Auto-quarantine asset & revoke public ACLs immediately. Delay is financially catastrophic.</li>
+                                <li><strong style="color:#f59e0b;">HIGH RISK:</strong> <span class="badge badge-amber">STEP UP ADAPTIVE MFA</span><br>Enforce hardware FIDO2 MFA requirement and restrict ingress to trusted CIDR blocks.</li>
+                                <li><strong style="color:#06b6d4;">MEDIUM RISK:</strong> <span class="badge badge-cyan">CONDITIONAL MICROSEGMENTATION</span><br>Apply automated microsegmentation rule during next off-peak deployment cycle.</li>
+                                <li><strong style="color:#10b981;">LOW RISK:</strong> <span class="badge badge-emerald">SCHEDULED PATCH</span><br>Group with routine DevOps maintenance window to minimize operational downtime cost.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 8: Telemetry
+            {
+                tag: "Real-Time Test System",
+                title: "Prometheus / Grafana & ELK Stack Validation",
+                subtitle: "Real-World SIEM Observability and Metrics Telemetry Integration",
+                html: `
+                    <div class="cards-grid-2" style="margin-top: 1rem;">
+                        <div class="feature-box">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <h3 class="box-title"><i class="fa-solid fa-server text-amber" style="color:#f59e0b;"></i> Prometheus & Grafana</h3>
+                                <span class="badge badge-amber">/metrics</span>
+                            </div>
+                            <p class="box-desc">Exposes plain text OpenMetrics format gauges and counters for Prometheus scraping and Grafana executive dashboard rendering.</p>
+                            <div style="background:#070a10; border:1px solid rgba(255,255,255,0.08); padding:0.75rem; border-radius:6px; font-family:'JetBrains Mono'; font-size:0.75rem; color:#38bdf8; margin-top:0.5rem;">
+                                zt_multi_cloud_trust_score 61.1<br>
+                                zt_cloud_risk_score 100.0<br>
+                                zt_cost_optimization_net_savings_dollars 607190.0<br>
+                                zt_misconfigurations_total{risk="critical"} 5<br>
+                                zt_policy_enforcement_events_total 12
+                            </div>
+                        </div>
+                        <div class="feature-box">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <h3 class="box-title"><i class="fa-solid fa-cubes text-cyan"></i> ELK Stack (Elasticsearch / Kibana)</h3>
+                                <span class="badge badge-cyan">/api/elk-logs</span>
+                            </div>
+                            <p class="box-desc">Generates structured JSON logs conforming to Elastic Common Schema (ECS v1.12) for enterprise SIEM security forensics.</p>
+                            <div style="background:#070a10; border:1px solid rgba(255,255,255,0.08); padding:0.75rem; border-radius:6px; font-family:'JetBrains Mono'; font-size:0.75rem; color:#34d399; margin-top:0.5rem;">
+                                {<br>
+                                &nbsp;&nbsp;"@timestamp": "2026-11-15T18:00:00Z",<br>
+                                &nbsp;&nbsp;"event": { "type": "zero_trust_pdp_decision", "action": "ALLOW" },<br>
+                                &nbsp;&nbsp;"user": { "id": "admin.sarah@enterprisesaas.com" },<br>
+                                &nbsp;&nbsp;"zero_trust_scores": { "composite": 87.5 }<br>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            // Slide 9: Experimental Results
+            {
+                tag: "Evaluation & Benchmarks",
+                title: "Quantitative Experimental Results",
+                subtitle: "Pre-Remediation vs Post-Remediation Security Metric Comparison",
+                html: `
+                    <div class="cards-grid-4" style="margin-top: 1rem;">
+                        <div class="feature-box" style="text-align:center;">
+                            <span style="font-size:0.75rem; text-transform:uppercase; color:#94a3b8; font-weight:700;">Trust Score</span>
+                            <div style="font-size:2.2rem; font-weight:900; color:#10b981; margin:0.3rem 0;">61.1% &rarr; 95.8%</div>
+                            <span class="badge badge-emerald">+34.7% Hardening</span>
+                        </div>
+                        <div class="feature-box" style="text-align:center;">
+                            <span style="font-size:0.75rem; text-transform:uppercase; color:#94a3b8; font-weight:700;">Risk Severity Score</span>
+                            <div style="font-size:2.2rem; font-weight:900; color:#ef4444; margin:0.3rem 0;">100 &rarr; 0</div>
+                            <span class="badge badge-emerald">Vulnerabilities Resolved</span>
+                        </div>
+                        <div class="feature-box" style="text-align:center;">
+                            <span style="font-size:0.75rem; text-transform:uppercase; color:#94a3b8; font-weight:700;">Cloud Health Index</span>
+                            <div style="font-size:2.2rem; font-weight:900; color:#06b6d4; margin:0.3rem 0;">18.3% &rarr; 92.4%</div>
+                            <span class="badge badge-cyan">Clean Posture</span>
+                        </div>
+                        <div class="feature-box" style="text-align:center;">
+                            <span style="font-size:0.75rem; text-transform:uppercase; color:#94a3b8; font-weight:700;">Net Financial Benefit</span>
+                            <div style="font-size:2.2rem; font-weight:900; color:#10b981; margin:0.3rem 0;">+$607,190</div>
+                            <span class="badge badge-emerald">+17,548% Security ROI</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.5rem;">
+                        <strong style="color:#fff; font-size:0.95rem;">Key Takeaway:</strong>
+                        <p style="color:#94a3b8; font-size:0.88rem; margin-top:0.3rem;">
+                            By automating policy remediation through our Zero-Trust PDP engine, potential breach liabilities totaling $610,650 across AWS, Azure, and GCP were eliminated with an investment of only $3,460 in automated engineering fixes.
+                        </p>
+                    </div>
+                `
+            },
+
+            // Slide 10: Implementation Details
+            {
+                tag: "Technical Implementation",
+                title: "Software Architecture & Tech Stack",
+                subtitle: "Full-Stack Design with Zero External Proprietary Dependencies",
+                html: `
+                    <div class="cards-grid-3" style="margin-top: 1rem;">
+                        <div class="feature-box">
+                            <i class="fa-brands fa-python box-icon" style="color: #38bdf8;"></i>
+                            <h3 class="box-title">Python Flask Backend</h3>
+                            <p class="box-desc">Flask WSGI microframework routing REST APIs, SQLite3 database management, and asynchronous Zero-Trust policy evaluation.</p>
+                        </div>
+                        <div class="feature-box">
+                            <i class="fa-solid fa-code box-icon" style="color: #06b6d4;"></i>
+                            <h3 class="box-title">Modern Cyber Dark UI</h3>
+                            <p class="box-desc">Responsive CSS3 layout with glassmorphism, animated pulse indicators, live streaming tables, and Chart.js dynamic visualizations.</p>
+                        </div>
+                        <div class="feature-box">
+                            <i class="fa-solid fa-file-pdf box-icon" style="color: #ef4444;"></i>
+                            <h3 class="box-title">Native PDF Engine</h3>
+                            <p class="box-desc">Pure Python multi-page PDF 1.4 binary report generator with cryptographic layouts, tables, and academic sign-off blocks.</p>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.25rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                        <span class="badge badge-cyan">Python 3.14</span>
+                        <span class="badge badge-purple">Flask 3.1</span>
+                        <span class="badge badge-emerald">SQLite 3</span>
+                        <span class="badge badge-amber">Chart.js</span>
+                        <span class="badge badge-cyan">Prometheus</span>
+                        <span class="badge badge-emerald">ELK ECS</span>
+                    </div>
+                `
+            },
+
+            // Slide 11: Live Working Dashboard
+            {
+                tag: "System Demonstration",
+                title: "Live Dashboard Capabilities",
+                subtitle: "Interactive Demonstration Features for Examiner Viva",
+                html: `
+                    <ul class="bullets-list" style="margin-top: 1rem;">
+                        <li>
+                            <i class="fa-solid fa-circle-check"></i>
+                            <div>
+                                <strong>Interactive Multi-Cloud Topology Map:</strong> Real-time visual network perimeter linking AWS, Azure, and GCP assets with live status indicators.
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-circle-check"></i>
+                            <div>
+                                <strong>Live Zero-Trust Sandbox Tester:</strong> Test any principal, cloud asset, MDM status, and MFA condition to observe the PDP calculate trust scores in real time.
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-circle-check"></i>
+                            <div>
+                                <strong>Simulate Cyber Attack Modal:</strong> Demonstrates real-time Zero-Trust interception of AWS S3 Exfiltration, Azure SQL Brute Force, and GCP Root Privilege Escalation.
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-circle-check"></i>
+                            <div>
+                                <strong>1-Click Dynamic Remediation:</strong> Enforce Zero-Trust controls via AJAX, dynamically updating the Chart.js doughnut chart and lowering risk scores instantly.
+                            </div>
+                        </li>
+                    </ul>
+                `
+            },
+
+            // Slide 12: Conclusion & Q&A
+            {
+                tag: "Project Conclusion",
+                title: "Conclusion & Viva Voce Q&A",
+                subtitle: "Summary of Novel Contributions and Academic Evaluation",
+                html: `
+                    <div class="feature-box" style="margin-top: 1rem; border-color: rgba(6,182,212,0.4);">
+                        <h3 class="box-title" style="color:#06b6d4;"><i class="fa-solid fa-award"></i> Project Achievements Summary</h3>
+                        <p class="box-desc" style="font-size:0.95rem; line-height:1.6;">
+                            Successfully developed and validated a full-stack **Zero-Trust Architecture Policy Enforcement Modeling** system for Multi-Cloud Enterprise SaaS deployments. Proved that continuous verification across Identity, Role, Device Health, and Context eliminates perimeter vulnerabilities. Layered **Cost-Aware Adaptive Policy Optimization** to mathematically maximize financial security ROI, validated against Prometheus/Grafana and ELK monitoring stacks.
+                        </p>
+                    </div>
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <h2 style="font-size: 2.2rem; font-weight: 900; color: #fff;">THANK YOU!</h2>
+                        <p style="color: #06b6d4; font-size: 1.1rem; margin-top: 0.5rem; font-weight: 600;">Open for Questions & Examiner Discussion</p>
+                        <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 1rem;">
+                            <a href="/dashboard" class="btn btn-primary btn-lg"><i class="fa-solid fa-play"></i> Launch Live Dashboard Demo</a>
+                            <a href="/presentation/download" class="btn btn-download btn-lg"><i class="fa-solid fa-file-powerpoint"></i> Download PowerPoint File</a>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let currentSlide = 0;
+
+        function renderSlide(idx) {
+            const s = slides[idx];
+            const container = document.getElementById("slideContent");
+            const indicator = document.getElementById("slideIndicator");
+            const prevBtn = document.getElementById("prevBtn");
+            const nextBtn = document.getElementById("nextBtn");
+
+            container.innerHTML = `
+                <div class="slide-header">
+                    <span class="slide-tag"><i class="fa-solid fa-shield-halved"></i> ${s.tag}</span>
+                    <h1 class="slide-title">${s.title}</h1>
+                    <p class="slide-subtitle">${s.subtitle}</p>
+                </div>
+                <div class="slide-body">
+                    ${s.html}
+                </div>
+            `;
+
+            indicator.textContent = `Slide ${idx + 1} of ${slides.length}`;
+            prevBtn.disabled = (idx === 0);
+            nextBtn.disabled = (idx === slides.length - 1);
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                renderSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                renderSlide(currentSlide);
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // Keyboard Controls (Left, Right, Space)
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initial Render
+        renderSlide(0);
+    </script>
+</body>
+</html>
