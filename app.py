@@ -6,13 +6,21 @@ Validated on Prometheus/Grafana + ELK Cloud Monitoring Stack.
 """
 
 import os
+import sys
+import shutil
+import secrets
 import sqlite3
 import json
 import time
+import tempfile
 from functools import wraps
 from datetime import datetime, timedelta
 from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
 
 from modules.misconfiguration import detect_misconfigurations, SIMULATED_RESOURCES
 from modules.zero_trust import evaluate_all_access_requests, evaluate_zero_trust_policy
@@ -24,14 +32,55 @@ from modules.risk_analysis import (
     generate_pdf_report
 )
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "database.db")
-REPORTS_DIR = os.path.join(BASE_DIR, "reports")
-os.makedirs(REPORTS_DIR, exist_ok=True)
+BUNDLED_DB_PATH = os.path.join(BASE_DIR, "database.db")
+BUNDLED_REPORTS_DIR = os.path.join(BASE_DIR, "reports")
 
-app = Flask(__name__)
-app.config["SECRET_KEY"] = "cloud-zerotrust-multi-saas-token-2026"
+# Detect Vercel / serverless read-only filesystem and use writable /tmp storage
+IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+if os.environ.get("DB_PATH"):
+    DB_PATH = os.environ["DB_PATH"]
+elif IS_SERVERLESS:
+    DB_PATH = os.path.join(tempfile.gettempdir(), "database.db")
+else:
+    DB_PATH = BUNDLED_DB_PATH
+
+if IS_SERVERLESS:
+    REPORTS_DIR = os.path.join(tempfile.gettempdir(), "reports")
+else:
+    REPORTS_DIR = BUNDLED_REPORTS_DIR
+
+
+def _ensure_writable_storage():
+    """Ensures DB and reports directories are writable (handles Vercel read-only FS)."""
+    global DB_PATH, REPORTS_DIR
+    try:
+        os.makedirs(REPORTS_DIR, exist_ok=True)
+        # Verify directory is actually writable
+        test_file = os.path.join(REPORTS_DIR, ".write_test")
+        with open(test_file, "w") as f:
+            f.write("ok")
+        os.remove(test_file)
+    except OSError:
+        REPORTS_DIR = os.path.join(tempfile.gettempdir(), "reports")
+        os.makedirs(REPORTS_DIR, exist_ok=True)
+
+    # Copy bundled pre-seeded database into /tmp on serverless cold start
+    if DB_PATH != BUNDLED_DB_PATH and not os.path.exists(DB_PATH) and os.path.exists(BUNDLED_DB_PATH):
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        shutil.copy2(BUNDLED_DB_PATH, DB_PATH)
+
+
+_ensure_writable_storage()
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static")
+)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
+
+_db_initialized = False
 
 
 # --- Auth & User Session Context Helpers ---
@@ -54,9 +103,9 @@ def _is_safe_redirect(target):
 def inject_user_context():
     """Injects current logged-in user profile and session timing into all templates."""
     is_authenticated = bool(session.get("user"))
-    user = session.get("user", "Guest")
-    full_name = session.get("full_name", user)
-    role = session.get("role", "Visitor")
+    user = session.get("user") or "Guest"
+    full_name = session.get("full_name") or user
+    role = session.get("role") or "Visitor"
     login_time = session.get("login_time", datetime.now().strftime("%I:%M %p"))
     session_start_epoch = session.get("session_start_epoch", int(time.time()))
     return {
@@ -75,12 +124,22 @@ def dict_factory(cursor, row):
     return {col[0]: row[idx] for idx, col in enumerate(cursor.description)}
 
 def get_db_connection():
+    _ensure_writable_storage()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = dict_factory
     return conn
 
 
+def ensure_db_ready():
+    """Initializes schema & seed data once per process (safe on serverless cold starts)."""
+    global _db_initialized
+    if not _db_initialized or not os.path.exists(DB_PATH):
+        init_db()
+        _db_initialized = True
+
+
 def init_db():
+    global _db_initialized
     conn = get_db_connection()
     cursor = conn.cursor()
 
@@ -174,14 +233,16 @@ def init_db():
 
     conn.commit()
 
-    # Seed default admin account
+    # Seed default admin account (override via ADMIN_USERNAME / ADMIN_PASSWORD env vars)
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    cursor.execute("SELECT id FROM users WHERE LOWER(username) = 'admin'")
+    admin_user = os.environ.get("ADMIN_USERNAME", "admin")
+    admin_pass = os.environ.get("ADMIN_PASSWORD", "admin123")
+    cursor.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (admin_user,))
     if not cursor.fetchone():
         cursor.execute("""
             INSERT INTO users (username, password_hash, full_name, email, role, created_at)
             VALUES (?, ?, ?, ?, ?, ?)
-        """, ("admin", generate_password_hash("admin123"), "Administrator", "admin@enterprisesaas.com", "Cloud Security Lead", now_str))
+        """, (admin_user, generate_password_hash(admin_pass), "Administrator", f"{admin_user}@enterprisesaas.com", "Cloud Security Lead", now_str))
     conn.commit()
 
     # Pre-seed initial scan if database is fresh
@@ -192,6 +253,7 @@ def init_db():
         seed_initial_data(conn)
 
     conn.close()
+    _db_initialized = True
 
 
 def seed_initial_data(conn):
@@ -253,28 +315,38 @@ def seed_initial_data(conn):
 
     conn.commit()
 
-    # Generate initial PDF report
-    pdf_filename = f"ZeroTrust_Security_Audit_Report_{scan_id}.pdf"
-    pdf_path = os.path.join(REPORTS_DIR, pdf_filename)
-    scan_dict = {
-        "id": scan_id,
-        "timestamp": now_str,
-        "avg_trust_score": metrics["avg_trust_score"],
-        "risk_score": metrics["risk_score"],
-        "critical_count": metrics["critical_count"],
-        "high_count": metrics["high_count"],
-        "medium_count": metrics["medium_count"],
-        "low_count": metrics["low_count"]
-    }
-    generate_pdf_report(scan_dict, raw_misconfigs, raw_zt_evals, opt_data, pdf_path)
+    # Generate initial PDF report (non-fatal if filesystem is unavailable)
+    try:
+        pdf_filename = f"ZeroTrust_Security_Audit_Report_{scan_id}.pdf"
+        pdf_path = os.path.join(REPORTS_DIR, pdf_filename)
+        scan_dict = {
+            "id": scan_id,
+            "timestamp": now_str,
+            "avg_trust_score": metrics["avg_trust_score"],
+            "risk_score": metrics["risk_score"],
+            "critical_count": metrics["critical_count"],
+            "high_count": metrics["high_count"],
+            "medium_count": metrics["medium_count"],
+            "low_count": metrics["low_count"]
+        }
+        generate_pdf_report(scan_dict, raw_misconfigs, raw_zt_evals, opt_data, pdf_path)
+    except OSError:
+        pass
+
+
+@app.before_request
+def _init_db_before_request():
+    """Ensures DB schema exists before handling any route on Vercel cold start."""
+    if request.endpoint != "static":
+        ensure_db_ready()
 
 
 # --- Authentication & Workflow Routes ---
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    """Simple gate login page required before entering the website (admin / admin123)."""
-    init_db()
+    """Simple gate login page required before entering the website."""
+    ensure_db_ready()
     next_url = request.args.get("next") or request.form.get("next") or ""
 
     if request.method == "GET" and session.get("user") and not request.args.get("logged_out"):
@@ -1014,8 +1086,12 @@ def download_pdf(scan_id):
     """Downloads the generated PDF report."""
     pdf_filename = f"ZeroTrust_Security_Audit_Report_{scan_id}.pdf"
     pdf_path = os.path.join(REPORTS_DIR, pdf_filename)
+    bundled_pdf_path = os.path.join(BUNDLED_REPORTS_DIR, pdf_filename)
 
-    # If file doesn't exist, generate it dynamically
+    if not os.path.exists(pdf_path) and os.path.exists(bundled_pdf_path):
+        pdf_path = bundled_pdf_path
+
+    # If file doesn't exist anywhere, generate it dynamically into writable REPORTS_DIR
     if not os.path.exists(pdf_path):
         conn = get_db_connection()
         scan = conn.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
