@@ -208,8 +208,11 @@
                     <i class="fa-solid fa-sun"></i>
                     <span class="theme-toggle-label">Light</span>
                 </button>
-                <a href="{% if is_authenticated %}/dashboard{% else %}/login{% endif %}" class="btn btn-primary">
-                    <i class="fa-solid fa-rocket"></i> {% if is_authenticated %}OPEN CONSOLE{% else %}GET STARTED{% endif %}
+                <a href="/logout" class="btn btn-outline" style="border-color: var(--accent-crimson); color: var(--accent-crimson); padding: 0.45rem 0.85rem; font-size: 0.82rem;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </a>
+                <a href="/dashboard" class="btn btn-primary">
+                    <i class="fa-solid fa-rocket"></i> OPEN CONSOLE
                 </a>
             </div>
         </div>

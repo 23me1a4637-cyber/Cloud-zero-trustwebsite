@@ -174,20 +174,14 @@ def init_db():
 
     conn.commit()
 
-    # Seed default demo accounts if users table is empty
+    # Seed default admin account
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    default_users = [
-        ("pardhu6", "admin123", "Pardhu", "pardhu6@enterprisesaas.com", "Cloud Security Lead"),
-        ("analyst", "analyst123", "SOC Analyst", "analyst@enterprisesaas.com", "SOC2 Compliance Auditor"),
-        ("devops", "devops123", "Infra Architect", "devops@enterprisesaas.com", "DevOps Infrastructure Architect"),
-    ]
-    for uname, pwd, fname, email, role in default_users:
-        cursor.execute("SELECT id FROM users WHERE username = ?", (uname,))
-        if not cursor.fetchone():
-            cursor.execute("""
-                INSERT INTO users (username, password_hash, full_name, email, role, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (uname, generate_password_hash(pwd), fname, email, role, now_str))
+    cursor.execute("SELECT id FROM users WHERE LOWER(username) = 'admin'")
+    if not cursor.fetchone():
+        cursor.execute("""
+            INSERT INTO users (username, password_hash, full_name, email, role, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, ("admin", generate_password_hash("admin123"), "Administrator", "admin@enterprisesaas.com", "Cloud Security Lead", now_str))
     conn.commit()
 
     # Pre-seed initial scan if database is fresh
@@ -279,19 +273,17 @@ def seed_initial_data(conn):
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    """User Login Page with SQLite-backed credential verification and demo quick access."""
+    """Simple gate login page required before entering the website (admin / admin123)."""
     init_db()
     next_url = request.args.get("next") or request.form.get("next") or ""
 
     if request.method == "GET" and session.get("user") and not request.args.get("logged_out"):
-        return redirect(next_url if _is_safe_redirect(next_url) else url_for("dashboard"))
+        return redirect(next_url if _is_safe_redirect(next_url) else url_for("index"))
 
     error = None
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        selected_role = request.form.get("role", "").strip()
-        remember = request.form.get("remember") == "on"
 
         conn = get_db_connection()
         user_row = conn.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
@@ -300,85 +292,27 @@ def login():
         if not username or not password:
             error = "Please enter both username and password."
         elif not user_row or not check_password_hash(user_row["password_hash"], password):
-            error = "Invalid username or password. Try the demo account: pardhu6 / admin123."
+            error = "Invalid username or password. Use admin / admin123."
         else:
-            session.permanent = remember
             session["user"] = user_row["username"]
             session["full_name"] = user_row["full_name"]
-            session["role"] = selected_role or user_row["role"]
+            session["role"] = user_row["role"]
             session["login_time"] = datetime.now().strftime("%I:%M %p")
             session["session_start_epoch"] = int(time.time())
             if _is_safe_redirect(next_url):
                 return redirect(next_url)
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("index"))
 
     logged_out = request.args.get("logged_out")
     duration = request.args.get("duration", "")
     prev_user = request.args.get("prev_user", "")
-    registered = request.args.get("registered")
     return render_template(
         "login.html",
         logged_out=logged_out,
         duration=duration,
         prev_user=prev_user,
-        registered=registered,
         error=error,
-        next_url=next_url,
-        active_tab="login"
-    )
-
-
-@app.route("/register", methods=["POST"])
-def register():
-    """Creates a new user account in SQLite and launches onboarding setup."""
-    init_db()
-    username = request.form.get("username", "").strip()
-    full_name = request.form.get("full_name", "").strip() or username
-    email = request.form.get("email", "").strip()
-    role = request.form.get("role", "Cloud Security Lead").strip()
-    password = request.form.get("password", "")
-    confirm_password = request.form.get("confirm_password", "")
-
-    error = None
-    if len(username) < 3:
-        error = "Username must be at least 3 characters long."
-    elif not email or "@" not in email:
-        error = "Please provide a valid email address."
-    elif len(password) < 6:
-        error = "Password must be at least 6 characters long."
-    elif password != confirm_password:
-        error = "Passwords do not match."
-
-    if not error:
-        conn = get_db_connection()
-        existing = conn.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
-        if existing:
-            conn.close()
-            error = f"Username '{username}' is already taken. Please choose another."
-        else:
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            conn.execute("""
-                INSERT INTO users (username, password_hash, full_name, email, role, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (username, generate_password_hash(password), full_name, email, role, now_str))
-            conn.commit()
-            conn.close()
-
-            session["user"] = username
-            session["full_name"] = full_name
-            session["role"] = role
-            session["login_time"] = datetime.now().strftime("%I:%M %p")
-            session["session_start_epoch"] = int(time.time())
-            return redirect(url_for("setup_profile"))
-
-    return render_template(
-        "login.html",
-        error=error,
-        active_tab="register",
-        next_url="",
-        logged_out=False,
-        duration="",
-        prev_user=""
+        next_url=next_url
     )
 
 
@@ -391,7 +325,7 @@ def logout():
     seconds = elapsed_seconds % 60
     duration_str = f"{minutes}m {seconds}s" if minutes > 0 else f"{seconds}s"
 
-    user = session.get("user", "pardhu6")
+    user = session.get("user", "admin")
     session.clear()
     return redirect(url_for("login", logged_out=1, duration=duration_str, prev_user=user))
 
@@ -422,6 +356,7 @@ def settings_page():
 # --- Application Routes ---
 
 @app.route("/")
+@login_required
 def index():
     """Project Overview and Architecture landing page."""
     conn = get_db_connection()

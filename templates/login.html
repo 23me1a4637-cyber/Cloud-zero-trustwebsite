@@ -16,165 +16,47 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem 1.25rem;
+            padding: 1.5rem;
             background-color: var(--bg-primary);
             background-image:
-                radial-gradient(circle at 15% 20%, var(--grad-1) 0%, transparent 45%),
-                radial-gradient(circle at 85% 80%, var(--grad-2) 0%, transparent 45%);
+                radial-gradient(circle at 20% 20%, var(--grad-1) 0%, transparent 45%),
+                radial-gradient(circle at 80% 80%, var(--grad-2) 0%, transparent 45%);
         }
-        .login-shell {
+        .login-card {
             width: 100%;
-            max-width: 960px;
-            display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
+            max-width: 420px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
             box-shadow: var(--shadow-lg), var(--shadow-cyan);
-            overflow: hidden;
+            border-radius: var(--radius-lg);
+            padding: 2.25rem;
         }
-        .login-brand-panel {
-            background: linear-gradient(155deg, rgba(6, 182, 212, 0.14), rgba(139, 92, 246, 0.14)), var(--bg-card-alt);
-            padding: 2.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border-right: 1px solid var(--border-color);
-        }
-        .brand-top {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-        }
-        .brand-top i {
-            font-size: 2rem;
-            color: var(--accent-cyan);
-            filter: drop-shadow(0 0 8px var(--accent-cyan-glow));
-        }
-        .brand-top-name {
-            font-size: 1.35rem;
-            font-weight: 900;
-            color: var(--text-heading);
-            letter-spacing: 0.04em;
-        }
-        .brand-hero {
-            margin: 2.25rem 0;
-        }
-        .brand-hero h2 {
-            font-size: 1.85rem;
-            font-weight: 800;
-            color: var(--text-heading);
-            line-height: 1.2;
-            margin-bottom: 0.85rem;
-        }
-        .brand-hero p {
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-        .feature-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0.85rem;
-            margin-top: 1.75rem;
-        }
-        .feature-list li {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.86rem;
-            color: var(--text-primary);
-        }
-        .feature-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-cyan);
-            flex-shrink: 0;
-        }
-        .brand-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.75rem;
-            margin-top: 1.5rem;
-        }
-        .brand-stat-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 0.75rem;
+        .login-header {
             text-align: center;
+            margin-bottom: 1.75rem;
         }
-        .brand-stat-val {
-            font-size: 1.15rem;
-            font-weight: 800;
+        .login-logo {
+            font-size: 2.5rem;
             color: var(--accent-cyan);
-            font-family: var(--font-mono);
+            filter: drop-shadow(0 0 10px var(--accent-cyan-glow));
+            margin-bottom: 0.65rem;
         }
-        .brand-stat-lbl {
-            font-size: 0.68rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .login-form-panel {
-            padding: 2.25rem 2.25rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .auth-header {
-            margin-bottom: 1.25rem;
-        }
-        .auth-header h1 {
-            font-size: 1.45rem;
+        .login-title {
+            font-size: 1.5rem;
             font-weight: 800;
             color: var(--text-heading);
+            letter-spacing: -0.02em;
         }
-        .auth-header p {
-            font-size: 0.84rem;
-            color: var(--text-muted);
-            margin-top: 0.2rem;
-        }
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 4px;
-            margin-bottom: 1.25rem;
-        }
-        .auth-tab {
-            padding: 0.55rem;
-            border: none;
-            background: transparent;
-            color: var(--text-secondary);
-            font-family: var(--font-sans);
+        .login-subtitle {
             font-size: 0.85rem;
-            font-weight: 600;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .auth-tab.active {
-            background: var(--bg-card);
-            color: var(--accent-cyan);
-            box-shadow: var(--shadow-sm);
+            color: var(--text-muted);
+            margin-top: 0.25rem;
         }
         .alert-banner {
             padding: 0.7rem 0.9rem;
             border-radius: var(--radius-sm);
             font-size: 0.82rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.15rem;
             display: flex;
             align-items: center;
             gap: 0.6rem;
@@ -190,13 +72,13 @@
             color: var(--accent-crimson);
         }
         .form-group {
-            margin-bottom: 0.95rem;
+            margin-bottom: 1.1rem;
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
+            gap: 0.38rem;
         }
         .form-label {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 600;
             color: var(--text-secondary);
             display: flex;
@@ -213,9 +95,9 @@
             background: var(--bg-input);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
-            padding: 0.62rem 0.9rem;
+            padding: 0.68rem 0.95rem;
             border-radius: var(--radius-sm);
-            font-size: 0.88rem;
+            font-size: 0.9rem;
             font-family: var(--font-sans);
             outline: none;
             transition: all 0.2s ease;
@@ -225,13 +107,13 @@
         }
         .toggle-pw-btn {
             position: absolute;
-            right: 0.65rem;
+            right: 0.7rem;
             background: transparent;
             border: none;
             color: var(--text-muted);
             cursor: pointer;
             padding: 0.25rem;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
         }
         .toggle-pw-btn:hover {
             color: var(--accent-cyan);
@@ -240,95 +122,26 @@
             border-color: var(--accent-cyan);
             box-shadow: 0 0 0 3px var(--accent-cyan-glow);
         }
-        .form-meta-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-        }
-        .remember-check {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            cursor: pointer;
-        }
-        .remember-check input {
-            accent-color: var(--accent-cyan);
-        }
         .login-btn {
             width: 100%;
-            padding: 0.75rem;
-            font-size: 0.92rem;
+            padding: 0.78rem;
+            font-size: 0.95rem;
+            margin-top: 0.4rem;
         }
-        .quick-login-divider {
+        .login-hint {
+            margin-top: 1.25rem;
             text-align: center;
-            margin: 1.25rem 0 0.75rem;
-            position: relative;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-        .quick-login-divider::before,
-        .quick-login-divider::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            width: 28%;
-            height: 1px;
-            background: var(--border-color);
-        }
-        .quick-login-divider::before { left: 0; }
-        .quick-login-divider::after { right: 0; }
-        .demo-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.5rem;
-        }
-        .demo-chip {
             background: var(--bg-subtle);
-            border: 1px dashed var(--border-highlight);
-            color: var(--text-primary);
-            padding: 0.5rem 0.4rem;
+            border: 1px solid var(--border-color);
             border-radius: var(--radius-sm);
-            font-size: 0.72rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
+            padding: 0.6rem 0.8rem;
         }
-        .demo-chip span {
-            display: block;
-            font-size: 0.65rem;
+        .login-hint code {
             font-family: var(--font-mono);
             color: var(--accent-cyan);
-            margin-top: 2px;
-        }
-        .demo-chip:hover {
-            background: var(--accent-cyan-glow);
-            border-style: solid;
-            border-color: var(--accent-cyan);
-        }
-        .back-home-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 1.25rem;
-        }
-        .back-home-link:hover {
-            color: var(--accent-cyan);
-        }
-        .auth-panel { display: none; }
-        .auth-panel.active { display: block; }
-        @media (max-width: 820px) {
-            .login-shell { grid-template-columns: 1fr; }
-            .login-brand-panel { display: none; }
-            .demo-grid { grid-template-columns: 1fr; }
+            font-weight: 600;
         }
     </style>
 </head>
@@ -338,211 +151,61 @@
         <span class="theme-toggle-label">Light</span>
     </button>
 
-    <div class="login-shell">
-        <!-- Left Brand & Security Highlights -->
-        <div class="login-brand-panel">
-            <div>
-                <a href="/" class="brand-top">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span class="brand-top-name">CLOUD<span class="text-cyan">ZTA</span></span>
-                </a>
-
-                <div class="brand-hero">
-                    <h2>Zero-Trust Multi-Cloud Security Console</h2>
-                    <p>
-                        Monitor misconfigurations across AWS, Microsoft Azure, and GCP with continuous NIST SP 800-207 Policy Decision Point verification and interactive visual analytics.
-                    </p>
-
-                    <ul class="feature-list">
-                        <li>
-                            <span class="feature-icon"><i class="fa-solid fa-chart-line"></i></span>
-                            <span>Real-time graphs for posture trends, risk &amp; cost ROI</span>
-                        </li>
-                        <li>
-                            <span class="feature-icon"><i class="fa-solid fa-fingerprint"></i></span>
-                            <span>Live Zero-Trust PDP continuous access scoring</span>
-                        </li>
-                        <li>
-                            <span class="feature-icon"><i class="fa-solid fa-circle-half-stroke"></i></span>
-                            <span>Adaptive Light &amp; Dark mode across every page</span>
-                        </li>
-                        <li>
-                            <span class="feature-icon"><i class="fa-solid fa-lock"></i></span>
-                            <span>Hashed SQLite authentication &amp; session tracking</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="brand-stats">
-                <div class="brand-stat-box">
-                    <div class="brand-stat-val">3</div>
-                    <div class="brand-stat-lbl">Clouds</div>
-                </div>
-                <div class="brand-stat-box">
-                    <div class="brand-stat-val">15+</div>
-                    <div class="brand-stat-lbl">Assets</div>
-                </div>
-                <div class="brand-stat-box">
-                    <div class="brand-stat-val">PDP</div>
-                    <div class="brand-stat-lbl">Live Engine</div>
-                </div>
-            </div>
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fa-solid fa-shield-halved login-logo"></i>
+            <h1 class="login-title">CLOUD<span class="text-cyan">ZTA</span></h1>
+            <p class="login-subtitle">Sign in to enter the website</p>
         </div>
 
-        <!-- Right Auth Form -->
-        <div class="login-form-panel">
-            <div class="auth-header">
-                <h1>Welcome to CloudZTA</h1>
-                <p>Sign in to access your dashboard, alerts, reports, and graphs.</p>
+        {% if logged_out %}
+        <div class="alert-banner success">
+            <i class="fa-solid fa-circle-check fa-lg"></i>
+            <div>
+                <strong>Logged out successfully{% if prev_user %} ({{ prev_user }}){% endif %}</strong>
+                {% if duration %}
+                <div style="font-size: 0.74rem; margin-top: 2px;">Session Duration: <strong>{{ duration }}</strong></div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert-banner error">
+            <i class="fa-solid fa-circle-exclamation fa-lg"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+            <div class="form-group">
+                <label class="form-label" for="loginUsername"><i class="fa-solid fa-user text-cyan"></i> Username</label>
+                <input type="text" name="username" id="loginUsername" class="form-input" placeholder="admin" required autofocus>
             </div>
 
-            <div class="auth-tabs">
-                <button type="button" class="auth-tab {% if active_tab != 'register' %}active{% endif %}" id="tabLogin" onclick="switchAuthTab('login')">
-                    <i class="fa-solid fa-right-to-bracket"></i> Sign In
-                </button>
-                <button type="button" class="auth-tab {% if active_tab == 'register' %}active{% endif %}" id="tabRegister" onclick="switchAuthTab('register')">
-                    <i class="fa-solid fa-user-plus"></i> Register
-                </button>
-            </div>
-
-            {% if logged_out %}
-            <div class="alert-banner success">
-                <i class="fa-solid fa-circle-check fa-lg"></i>
-                <div>
-                    <strong>Logged out successfully{% if prev_user %} ({{ prev_user }}){% endif %}</strong>
-                    {% if duration %}
-                    <div style="font-size: 0.74rem; margin-top: 2px;">Session Duration: <strong>{{ duration }}</strong></div>
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
-
-            {% if error %}
-            <div class="alert-banner error">
-                <i class="fa-solid fa-circle-exclamation fa-lg"></i>
-                <span>{{ error }}</span>
-            </div>
-            {% endif %}
-
-            <!-- Sign In Form -->
-            <div id="panelLogin" class="auth-panel {% if active_tab != 'register' %}active{% endif %}">
-                <form method="POST" action="/login" id="loginForm">
-                    <input type="hidden" name="next" value="{{ next_url or '' }}">
-
-                    <div class="form-group">
-                        <label class="form-label" for="loginUsername"><i class="fa-solid fa-user text-cyan"></i> Username</label>
-                        <input type="text" name="username" id="loginUsername" class="form-input" placeholder="e.g. pardhu6" value="pardhu6" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="loginRole"><i class="fa-solid fa-id-badge text-purple"></i> Session Role</label>
-                        <select name="role" id="loginRole" class="form-input">
-                            <option value="Cloud Security Lead" selected>Cloud Security Lead</option>
-                            <option value="DevOps Infrastructure Architect">DevOps Infrastructure Architect</option>
-                            <option value="SOC2 Compliance Auditor">SOC2 Compliance Auditor</option>
-                            <option value="Zero-Trust Policy Engineer">Zero-Trust Policy Engineer</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="loginPassword"><i class="fa-solid fa-lock text-cyan"></i> Password</label>
-                        <div class="password-wrapper">
-                            <input type="password" name="password" id="loginPassword" class="form-input" placeholder="Enter your password" value="admin123" required>
-                            <button type="button" class="toggle-pw-btn" onclick="togglePassword('loginPassword', this)" aria-label="Show password">
-                                <i class="fa-regular fa-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="form-meta-row">
-                        <label class="remember-check">
-                            <input type="checkbox" name="remember" checked>
-                            <span>Remember me (7 days)</span>
-                        </label>
-                        <span class="text-xs text-muted">Demo: <code>admin123</code></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary login-btn">
-                        <i class="fa-solid fa-right-to-bracket"></i> Sign In to Console
-                    </button>
-                </form>
-
-                <div class="quick-login-divider">Quick Demo Access</div>
-                <div class="demo-grid">
-                    <button type="button" class="demo-chip" onclick="quickLogin('pardhu6', 'admin123', 'Cloud Security Lead')">
-                        <i class="fa-solid fa-shield-halved text-cyan"></i> Admin
-                        <span>pardhu6</span>
-                    </button>
-                    <button type="button" class="demo-chip" onclick="quickLogin('analyst', 'analyst123', 'SOC2 Compliance Auditor')">
-                        <i class="fa-solid fa-magnifying-glass-chart text-purple"></i> Analyst
-                        <span>analyst</span>
-                    </button>
-                    <button type="button" class="demo-chip" onclick="quickLogin('devops', 'devops123', 'DevOps Infrastructure Architect')">
-                        <i class="fa-solid fa-gears text-emerald"></i> DevOps
-                        <span>devops</span>
+            <div class="form-group">
+                <label class="form-label" for="loginPassword"><i class="fa-solid fa-lock text-cyan"></i> Password</label>
+                <div class="password-wrapper">
+                    <input type="password" name="password" id="loginPassword" class="form-input" placeholder="Enter password" required>
+                    <button type="button" class="toggle-pw-btn" onclick="togglePassword('loginPassword', this)" aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Registration Form -->
-            <div id="panelRegister" class="auth-panel {% if active_tab == 'register' %}active{% endif %}">
-                <form method="POST" action="/register">
-                    <div class="form-group">
-                        <label class="form-label" for="regFullName"><i class="fa-solid fa-id-card text-cyan"></i> Full Name</label>
-                        <input type="text" name="full_name" id="regFullName" class="form-input" placeholder="Your full name" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="regUsername"><i class="fa-solid fa-user text-cyan"></i> Username</label>
-                        <input type="text" name="username" id="regUsername" class="form-input" placeholder="At least 3 characters" minlength="3" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="regEmail"><i class="fa-solid fa-envelope text-purple"></i> Work Email</label>
-                        <input type="email" name="email" id="regEmail" class="form-input" placeholder="you@company.com" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="regRole"><i class="fa-solid fa-id-badge text-emerald"></i> Role</label>
-                        <select name="role" id="regRole" class="form-input">
-                            <option value="Cloud Security Lead">Cloud Security Lead</option>
-                            <option value="DevOps Infrastructure Architect">DevOps Infrastructure Architect</option>
-                            <option value="SOC2 Compliance Auditor">SOC2 Compliance Auditor</option>
-                            <option value="Zero-Trust Policy Engineer">Zero-Trust Policy Engineer</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="regPassword"><i class="fa-solid fa-lock text-cyan"></i> Password</label>
-                        <div class="password-wrapper">
-                            <input type="password" name="password" id="regPassword" class="form-input" placeholder="Min 6 characters" minlength="6" required>
-                            <button type="button" class="toggle-pw-btn" onclick="togglePassword('regPassword', this)" aria-label="Show password">
-                                <i class="fa-regular fa-eye"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="regConfirm"><i class="fa-solid fa-check-double text-cyan"></i> Confirm Password</label>
-                        <input type="password" name="confirm_password" id="regConfirm" class="form-input" placeholder="Re-enter password" minlength="6" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary login-btn">
-                        <i class="fa-solid fa-user-plus"></i> Create Account &amp; Setup
-                    </button>
-                </form>
-            </div>
+            <button type="submit" class="btn btn-primary login-btn">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </button>
+        </form>
 
-            <a href="/" class="back-home-link">
-                <i class="fa-solid fa-arrow-left"></i> Back to Architecture Overview
-            </a>
+        <div class="login-hint">
+            Default Login: <code>admin</code> &nbsp;/&nbsp; <code>admin123</code>
         </div>
     </div>
 
     <script>
-        function switchAuthTab(tab) {
-            const isRegister = tab === 'register';
-            document.getElementById('tabLogin').classList.toggle('active', !isRegister);
-            document.getElementById('tabRegister').classList.toggle('active', isRegister);
-            document.getElementById('panelLogin').classList.toggle('active', !isRegister);
-            document.getElementById('panelRegister').classList.toggle('active', isRegister);
-        }
-
         function togglePassword(inputId, btn) {
             const input = document.getElementById(inputId);
             const icon = btn.querySelector('i');
@@ -553,14 +216,6 @@
                 input.type = 'password';
                 icon.className = 'fa-regular fa-eye';
             }
-        }
-
-        function quickLogin(username, password, role) {
-            switchAuthTab('login');
-            document.getElementById('loginUsername').value = username;
-            document.getElementById('loginPassword').value = password;
-            document.getElementById('loginRole').value = role;
-            document.getElementById('loginForm').submit();
         }
     </script>
 </body>
